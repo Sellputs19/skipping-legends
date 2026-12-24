@@ -152,7 +152,7 @@ table.sc{width:100%;border-collapse:collapse;font-size:15px;text-align:left}tabl
   </div>
 </header>
 
-<div id="live"><div class="big" id="distv">0.0 m</div><span id="skipv">0 skips</span></div>
+<div id="live"><div class="big" id="distv">0.0 yd</div><span id="skipv">0 skips</span></div>
 <div id="toasts" aria-live="polite"></div>
 
 <div id="bottom">
@@ -192,6 +192,7 @@ const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.sli
 const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
 const rgb=(a,al)=>al==null?`rgb(${a[0]},${a[1]},${a[2]})`:`rgba(${a[0]},${a[1]},${a[2]},${al})`;
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const YD=1.0936133,yd=m=>(m*YD).toFixed(1)+' yd',ydr=m=>Math.round(m*YD)+' yd',mph=k=>Math.round(k*.621371),ft=m=>(m*3.28084).toFixed(1)+' ft';
 const fmt=n=>Math.round(n).toLocaleString('en-US');
 
 const LAKES=[
@@ -247,7 +248,7 @@ const STONES=[
  {id:'star',name:'Starfall Stone',cost:50000,rank:10,spd:3,glide:.08,lift:.05,spin:.5,col:['#ffe9a3','#d07a19'],about:'A meteorite shard. The legend stone.'}
 ];
 const UPG=[
- {id:'str',name:'Arm strength',desc:'Throw harder and faster.',max:15,base:60,eff:l=>`Top throw speed ${(13+l*.9).toFixed(1)} m/s`},
+ {id:'str',name:'Arm strength',desc:'Throw harder and faster.',max:15,base:60,eff:l=>`Top throw speed ${Math.round((13+l*.9)*2.23694)} mph`},
  {id:'spin',name:'Wrist spin',desc:'More spin keeps the stone steady for more skips.',max:15,base:70,eff:l=>`Spin ${(1+l*.13).toFixed(2)}×`},
  {id:'touch',name:'Touch',desc:'Slower meters and bigger perfect zones.',max:10,base:90,eff:l=>`Perfect zone ±${(2.5+l*.45).toFixed(1)}°, meters ${Math.round(l*4.5)}% slower`},
  {id:'bal',name:'Balance',desc:'Wind and waves push your stone around less.',max:10,base:80,eff:l=>`Wind and wave push −${l*5}%`},
@@ -322,7 +323,7 @@ function waveS(x,z,t){return C.amp*(.62*.52*Math.cos(.52*z-1.7*t+C.ph)+.38*.93*M
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const WX={clear:{n:'Clear',m:0},rain:{n:'Rain',m:.15},fog:{n:'Fog',m:.1},calm:{n:'Glassy calm',m:-.1},storm:{n:'Storm',m:.4},snow:{n:'Snow',m:.15}};
-function dailyFor(){const key=today();if(S.daily&&S.daily.date===key)return S.daily;const seed=[...key].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7),r=rng(seed),R=rankOf(S.xp).r,open=LAKES.filter(l=>l.rank<=R),L=open[Math.floor(r()*open.length)],base=Math.max(25,(S.best[L.id]?.d||25)*.85),f5=v=>Math.max(5,Math.round(v/5)*5);
+function dailyFor(){const key=today();if(S.daily&&S.daily.date===key)return S.daily;const seed=[...key].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7),r=rng(seed),R=rankOf(S.xp).r,open=LAKES.filter(l=>l.rank<=R),L=open[Math.floor(r()*open.length)],base=Math.max(25,(S.best[L.id]?.d||25)*.85),f5=v=>Math.max(5,Math.round(v*YD/5)*5)/YD;
  S.daily={date:key,seed,lake:L.id,t:[f5(base*.7),f5(base),f5(base*1.3)],tries:0,best:0,got:0};save();return S.daily}
 function roll(){const L=lake(),r=D?rng(S.daily.seed+99):Math.random;let wind=lerp(L.wind[0],L.wind[1],Math.pow(r(),1.15)),wave=lerp(L.wave[0],L.wave[1],r());
  let wx='clear',x=r(),acc=0;for(const k in L.w){acc+=L.w[k];if(x<acc){wx=k;break}}
@@ -332,8 +333,8 @@ function roll(){const L=lake(),r=D?rng(S.daily.seed+99):Math.random;let wind=ler
  showCond()}
 function windNow(){const k=stats(),m=1+C.gust*(.3*Math.sin(T*.9+C.ph)+.2*Math.sin(T*2.3+C.ph*1.7)),sp=C.wind/3.6*m*k.wind;return{x:Math.sin(C.dir)*sp,z:Math.cos(C.dir)*sp}}
 function showCond(){const c=Math.cos(C.dir),sd=Math.sin(C.dir);let lab=C.wind<2?'Calm':c>.6?'Tailwind':c<-.6?'Headwind':sd>0?'Crosswind →':'← Crosswind';
- $('windt').textContent=C.wind<2?'Calm':`${lab} ${Math.round(C.wind)} km/h${C.gust>.6&&C.wind>8?', gusty':''}`;
- $('warr').style.transform=`rotate(${C.dir*DEG}deg)`;$('wavet').textContent=`Waves ${(C.amp*2).toFixed(1)} m`;$('multv').textContent='×'+C.mult.toFixed(2);const wp=$('weathp');wp.textContent=WX[C.wx]?WX[C.wx].n:'';wp.style.display=C.wx&&C.wx!=='clear'?'flex':'none'}
+ $('windt').textContent=C.wind<2?'Calm':`${lab} ${mph(C.wind)} mph${C.gust>.6&&C.wind>8?', gusty':''}`;
+ $('warr').style.transform=`rotate(${C.dir*DEG}deg)`;$('wavet').textContent=`Waves ${ft(C.amp*2)}`;$('multv').textContent='×'+C.mult.toFixed(2);const wp=$('weathp');wp.textContent=WX[C.wx]?WX[C.wx].n:'';wp.style.display=C.wx&&C.wx!=='clear'?'flex':'none'}
 
 /* ---------- state ---------- */
 let M=null,D=false,phase='title',s=null,run=null,T=0,aim=0,tiltV=0,tiltLock=20,powV=0,powLock=0,mT=0,perf={t:false,p:false},endT=0,drag=null;
@@ -348,7 +349,7 @@ function physStep(dt){const k=stats(),w=windNow(),rx=s.vx-w.x,rz=s.vz-w.z,ry=s.v
  s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;T+=dt;s.rot+=dt*s.spin*30;
  const L=lake();if(Math.abs(s.x)>L.half){s.x=Math.sign(s.x)*L.half;return end('reeds')}
  if(orb&&!orb.got&&Math.abs(s.z-orb.z)<1.1&&Math.abs(s.x-orb.x)<1.6&&s.y<1.6)grabOrb();
- while(run.msD<DIST_MS.length&&s.z>=DIST_MS[run.msD][0]){const m=DIST_MS[run.msD++];run.ms.push({l:m[0]+' m',c:m[1]});toast(M&&!M.p[M.turn].pid?`${m[0]} m!`:`${m[0]} m!  +${m[1]}`);snd.coin()}
+ while(run.msD<DIST_MS.length&&s.z*YD>=DIST_MS[run.msD][0]){const m=DIST_MS[run.msD++];run.ms.push({l:m[0]+' yd',c:m[1]});toast(M&&!M.p[M.turn].pid?`${m[0]} yards!`:`${m[0]} yards!  +${m[1]}`);snd.coin()}
  const h=waveH(s.x,s.z,T);if(s.y<=h&&s.vy<0)contact(h,k)}
 function contact(h,k){const vh=Math.hypot(s.vx,s.vz),slope=waveS(s.x,s.z,T)*(s.vz/vh),beta=Math.atan2(-s.vy,vh)*DEG+Math.atan(slope)*DEG,q=qual(s.tilt);s.y=h;
  if(vh<1.6)return end('slow');if(beta>20+16*q)return end('dug');
@@ -379,13 +380,13 @@ function updHUD(){$('coinv').textContent=fmt(S.coins);const R=rankOf(S.xp);$('ra
  $('boostp').classList.toggle('on',S.boost);
  $('snd').innerHTML=P.sound?'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="M16 9l5 6M21 9l-5 6"/></svg>';
  $('trainDot').classList.toggle('on',UPG.some(u=>S.up[u.id]<u.max&&S.coins>=cost(u,S.up[u.id])));
- const L=lake(),b=S.best[L.id];$('laket').textContent=L.name+(b&&b.d>0?` · best ${b.d.toFixed(1)} m, ${b.s} skips`:'');}
-function setUI(){const aimP=phase==='aim',pre=aimP||phase==='tilt'||phase==='power'||phase==='windup';$('throwb').classList.toggle('on',aimP);$('nav').classList.toggle('on',aimP&&!M);$('laket').classList.toggle('on',aimP&&!M);
- $('mbar').classList.toggle('on',(!!M||D)&&pre);const db=$('dailyb'),dy=S.daily&&S.daily.date===today()?S.daily:null;db.classList.toggle('on',aimP&&!M&&!D);if(aimP&&!M&&!D){const left=dy?3-dy.tries:3;db.disabled=left<=0;db.textContent=left<=0?'Daily challenge done · new one tomorrow':`Daily challenge · ${left} ${left===1?'try':'tries'} left`}if(D&&!M){const y=S.daily;$('mbar').innerHTML=`Daily challenge<small>${lake().name} · targets ${y.t.join(' / ')} m · try ${y.tries+1} of 3</small>`}$('mquit').classList.toggle('on',(!!M||D)&&aimP);$('mquit').textContent=D&&!M?'Leave challenge':'End match';if(M)$('mbar').innerHTML=`${esc(M.p[M.turn].n)}’s turn<small>Round ${M.r} of ${M.R}</small>`;
+ const L=lake(),b=S.best[L.id];$('laket').textContent=L.name+(b&&b.d>0?` · best ${yd(b.d)}, ${b.s} skips`:'');}
+function setUI(){const aimP=phase==='aim',pre=aimP||phase==='tilt'||phase==='power'||phase==='windup';$('throwb').classList.toggle('on',aimP);$('nav').classList.toggle('on',aimP&&!M&&!D);$('laket').classList.toggle('on',aimP&&!M);
+ $('mbar').classList.toggle('on',(!!M||D)&&pre);const db=$('dailyb'),dy=S.daily&&S.daily.date===today()?S.daily:null;db.classList.toggle('on',aimP&&!M&&!D);if(aimP&&!M&&!D){const left=dy?3-dy.tries:3;db.disabled=left<=0;db.textContent=left<=0?'Daily challenge done · new one tomorrow':`Daily challenge · ${left} ${left===1?'try':'tries'} left`}if(D&&!M){const y=S.daily;$('mbar').innerHTML=`Daily challenge<small>${lake().name} · targets ${y.t.map(v=>Math.round(v*YD)).join(' / ')} yd · try ${y.tries+1} of 3</small>`}$('mquit').classList.toggle('on',(!!M||D)&&aimP);$('mquit').textContent=D&&!M?'Leave challenge':'End match';if(M)$('mbar').innerHTML=`${esc(M.p[M.turn].n)}’s turn<small>Round ${M.r} of ${M.R}</small>`;
  $('live').style.display=(phase==='flight'||phase==='sink')?'block':'none';
  const h=$('hint');let t='';if(aimP)t=S.seenHelp?'':'Drag left or right to aim, then tap Throw.';else if(phase==='tilt')t='Tap anywhere to lock the tilt. Aim for the gold zone.';else if(phase==='power')t='Tap anywhere to throw. Stop it at the top for a perfect throw.';
  h.textContent=t;h.classList.toggle('on',!!t)}
-function updLive(){$('distv').textContent=Math.max(0,s.z).toFixed(1)+' m';$('skipv').textContent=run.skips+(run.skips===1?' skip':' skips')}
+function updLive(){$('distv').textContent=yd(Math.max(0,s.z));$('skipv').textContent=run.skips+(run.skips===1?' skip':' skips')}
 const reasonTxt={reeds:'Into the reeds, so coins are halved. Aim against the crosswind.',dug:'The stone dug into the water. Keep the tilt near 20°.',slow:''};
 function showResult(r){const R=rankOf(S.xp),k=r.k;
  const lines=[`<div><span>Distance and skips</span><span>+${fmt(r.base)}</span></div>`];
@@ -402,24 +403,24 @@ function showResult(r){const R=rankOf(S.xp),k=r.k;
  if(r.lucky)notes+='<div class="note">Lucky find! +5% power boost on your next throw.</div>';
  if(run.boostUsed)notes+='<div class="note">Your +5% boost powered this throw.</div>';
  if(reasonTxt[run.reason])notes+=`<div class="note w">${reasonTxt[run.reason]}</div>`;
- $('resb').innerHTML=`${r.newD?'<span class="badge">New best!</span>':''}<div class="big">${r.d.toFixed(1)} m</div>
+ $('resb').innerHTML=`${r.newD?'<span class="badge">New best!</span>':''}<div class="big">${yd(r.d)}</div>
   <div class="meta">${r.sk} ${r.sk===1?'skip':'skips'}${r.newS?' (best yet)':''}${r.pc?` · ${r.pc} perfect`:''}</div>
   <div class="lines">${lines.join('')}</div>
   <div style="display:grid;gap:4px;text-align:left"><div style="display:flex;justify-content:space-between;font-size:15px"><span>Rank ${R.r} · ${title(R.r)}</span><span style="color:var(--mint)">+${r.xp} XP</span></div><div class="xp" style="height:9px"><i style="width:${R.into/R.need*100}%"></i></div></div>
   ${notes}${r.dly?dailyBlock():''}<div class="two"><button class="ghost" id="rtrain">${r.dly?'Done':'Train'}</button><button class="buy go" id="ragain" style="margin:0" ${r.dly&&S.daily.tries>=3?'disabled':''}>${r.dly?'Try again':'Throw again'}</button></div>`;
  $('result').classList.add('on');$('ragain').onclick=()=>{snd.tap();closeResult()};$('rtrain').onclick=()=>{snd.tap();if(D){D=false;closeResult();return}closeResult();openSheet('train')}}
-function dailyBlock(){const y=S.daily,nm=['Bronze','Silver','Gold'],L=LAKES.find(l=>l.id===y.lake);return `<div style="display:grid;gap:6px"><div style="font-size:15px;text-align:left">Daily challenge at ${L.name} · best today ${y.best.toFixed(1)} m · ${Math.max(0,3-y.tries)} ${3-y.tries===1?'try':'tries'} left</div><div class="tiers">${y.t.map((v,i)=>`<div class="${y.best>=v?'got':''}"><b>${v} m</b>${nm[i]} · ${fmt([100,250,600][i]*L.mult)}</div>`).join('')}</div></div>`}
+function dailyBlock(){const y=S.daily,nm=['Bronze','Silver','Gold'],L=LAKES.find(l=>l.id===y.lake);return `<div style="display:grid;gap:6px"><div style="font-size:15px;text-align:left">Daily challenge at ${L.name} · best today ${yd(y.best)} · ${Math.max(0,3-y.tries)} ${3-y.tries===1?'try':'tries'} left</div><div class="tiers">${y.t.map((v,i)=>`<div class="${y.best>=v?'got':''}"><b>${Math.round(v*YD)} yd</b>${nm[i]} · ${fmt([100,250,600][i]*L.mult)}</div>`).join('')}</div></div>`}
 function unlockText(a,b){const u=[];LAKES.forEach(l=>{if(l.rank>a&&l.rank<=b)u.push(l.name)});STONES.forEach(s=>{if(s.rank>a&&s.rank<=b&&s.cost)u.push(s.name)});return u.length?'Unlocked: '+u.join(', ')+'.':''}
 function closeResult(){$('result').classList.remove('on');toAim()}
 function toAim(){setTurn();if(D&&S.daily.tries>=3)D=false;phase='aim';s=null;if(!M||M.turn===0){roll();if(M)orb=null}updHUD();setUI()}
 function setTurn(){if(M){S=M.p[M.turn].obj}else S=me()}
 function startMatch(){const sel=P.msel.slice(0,P.mp),ids=sel.filter(v=>v!=='guest');if(new Set(ids).size<ids.length){toast('Pick a different player for each spot');return}
  D=false;const lk=me().lake;M={lake:lk,p:sel.map((v,i)=>{const pr=v==='guest'?null:P.list.find(x=>x.id===v);const n=pr?pr.name:(P.names[i].trim()||'Guest '+(i+1));return{pid:pr?pr.id:null,obj:pr||{...fresh(),name:n,lake:lk},n,hs:P.hs[i],tot:0,ds:[],won:0}}),R:P.mr,r:1,turn:0};closeSheet();splashes=[];toAim();toast('Match on!','p')}
-function board(){const o=[...M.p].sort((a,b)=>b.tot-a.tot);return `<table class="sc"><tr><th>Player</th><th>Throws</th><th>Total</th></tr>${o.map((p,i)=>`<tr class="${i===0?'me':''}"><td>${esc(p.n)}${p.hs?` <span class="hsl">+${p.hs*10}%</span>`:''}</td><td>${p.ds.map(d=>d.toFixed(0)).join(', ')||'–'}</td><td>${p.tot.toFixed(1)} m</td></tr>`).join('')}</table>`}
+function board(){const o=[...M.p].sort((a,b)=>b.tot-a.tot);return `<table class="sc"><tr><th>Player</th><th>Throws</th><th>Total</th></tr>${o.map((p,i)=>`<tr class="${i===0?'me':''}"><td>${esc(p.n)}${p.hs?` <span class="hsl">+${p.hs*10}%</span>`:''}</td><td>${p.ds.map(d=>Math.round(d*YD)).join(', ')||'–'}</td><td>${yd(p.tot)}</td></tr>`).join('')}</table>`}
 function matchFinish(){const d=Math.max(0,s.z),p=M.p[M.turn];p.ds.push(d);p.tot+=d;let gain=0;if(p.pid){const L=lake(),k=stats(),pc=(perf.t?1:0)+(perf.p?1:0),base=d*.5+run.skips*1.5+pc*10,msc=run.ms.reduce((a,m)=>a+m.c,0);let mult=C.mult*L.mult*k.coin;if(run.reason==='reeds')mult*=.5;gain=Math.round((base+msc)*mult);const xp=Math.round((d+run.skips*2+pc*8)*L.mult),r0=rankOf(S.xp).r;S.xp+=xp;const r1=rankOf(S.xp).r;for(let r=r0+1;r<=r1;r++)gain+=50*r;S.coins+=gain;S.throws++;p.won+=gain;save()}M.turn++;if(M.turn>=M.p.length){M.turn=0;M.r++}const done=M.r>M.R;
  let h;if(done){const o=[...M.p].sort((a,b)=>b.tot-a.tot),tie=o[1]&&Math.abs(o[0].tot-o[1].tot)<.05;snd.boost();
-  h=`<span class="badge">Match over</span><div class="big" style="font-size:44px">${tie?'It’s a tie!':esc(o[0].n)+' wins!'}</div><div class="meta">${esc(p.n)} threw ${d.toFixed(1)} m on the last throw.</div>${board()}<div class="two"><button class="ghost" id="mdone">Done</button><button class="buy go" id="mre" style="margin:0">Rematch</button></div>`}
- else{const nx=M.p[M.turn];h=`<div class="meta">${esc(p.n)}</div><div class="big">${d.toFixed(1)} m</div><div class="meta">${run.skips} ${run.skips===1?'skip':'skips'}${run.reason==='reeds'?' · into the reeds':''}${p.pid?` · +${fmt(gain)} coins for ${esc(p.n)}`:''}</div>${board()}<div class="meta">Round ${M.r} of ${M.R}${M.turn===0?', new wind and waves':''}</div><button class="buy go" id="mnext">Pass to ${esc(nx.n)}</button>`}
+  h=`<span class="badge">Match over</span><div class="big" style="font-size:44px">${tie?'It’s a tie!':esc(o[0].n)+' wins!'}</div><div class="meta">${esc(p.n)} threw ${yd(d)} on the last throw.</div>${board()}<div class="two"><button class="ghost" id="mdone">Done</button><button class="buy go" id="mre" style="margin:0">Rematch</button></div>`}
+ else{const nx=M.p[M.turn];h=`<div class="meta">${esc(p.n)}</div><div class="big">${yd(d)}</div><div class="meta">${run.skips} ${run.skips===1?'skip':'skips'}${run.reason==='reeds'?' · into the reeds':''}${p.pid?` · +${fmt(gain)} coins for ${esc(p.n)}`:''}</div>${board()}<div class="meta">Round ${M.r} of ${M.R}${M.turn===0?', new wind and waves':''}</div><button class="buy go" id="mnext">Pass to ${esc(nx.n)}</button>`}
  $('resb').innerHTML=h;$('result').classList.add('on');
  if(done){$('mdone').onclick=()=>{snd.tap();M=null;S=me();closeResult()};$('mre').onclick=()=>{snd.tap();M.p.forEach(q=>{q.tot=0;q.ds=[]});M.r=1;M.turn=0;closeResult()}}else $('mnext').onclick=()=>{snd.tap();closeResult()}}
 
@@ -433,10 +434,10 @@ function renderSheet(){const R=rankOf(S.xp).r;let h='';
   const bar=(n,v)=>`<div class="bar"><span>${n}</span><b><i style="width:${Math.round(clamp(v,.04,1)*100)}%"></i></b></div>`;
   const btn=eq?'<button class="buy" disabled>Equipped</button>':own?`<button class="buy go" data-eq="${st.id}">Use</button>`:lock?`<button class="buy" disabled>Rank ${st.rank}</button>`:`<button class="buy" data-st="${st.id}" ${S.coins<st.cost?'disabled':''}>${fmt(st.cost)} coins</button>`;
   return `<div class="card ${eq?'sel':''}"><div class="stone"><i style="background:radial-gradient(ellipse at 35% 35%,${st.col[0]},${st.col[1]})"></i></div><h3 style="font-size:18px">${st.name}</h3><p style="font-size:13px">${st.about}</p><div class="bars">${bar('Speed',st.spd/3)}${bar('Glide',st.glide/.08)}${bar('Lift',st.lift/.05)}${bar('Spin',st.spin/.5)}</div>${btn}</div>`}).join('')+'</div>'}
- if(sheet==='lakes'){const all=Object.values(S.best).reduce((a,b)=>Math.max(a,b.d||0),0);h=`<p class="sub">${S.throws} throws so far · longest ${all.toFixed(1)} m. Harder lakes pay more coins.</p>`+LAKES.map(L=>{const lock=R<L.rank,cur=S.lake===L.id,b=S.best[L.id];
-  return `<div class="card lk ${cur?'sel':''}"><div class="pv" style="background:linear-gradient(${L.sky[0]},${L.sky[2]} 48%,${rgb(L.wf)} 50%,${rgb(L.wn)})"></div><div class="in"><div class="uh"><h3>${L.name}</h3><span class="lv">${lock?'Rank '+L.rank:'×'+L.mult+' coins'}</span></div><p>${L.blurb}</p><div class="tags"><span>Wind ${L.wind[0]}–${L.wind[1]} km/h</span><span>Waves ${L.wave[0]}–${L.wave[1]} m</span>${b?`<span>Best ${b.d.toFixed(1)} m · ${b.s} skips</span>`:''}</div>${cur?'<button class="buy" disabled>You are here</button>':lock?`<button class="buy" disabled>Unlocks at rank ${L.rank}</button>`:`<button class="buy go" data-lk="${L.id}">Go here</button>`}</div></div>`}).join('')}
+ if(sheet==='lakes'){const all=Object.values(S.best).reduce((a,b)=>Math.max(a,b.d||0),0);h=`<p class="sub">${S.throws} throws so far · longest ${yd(all)}. Harder lakes pay more coins.</p>`+LAKES.map(L=>{const lock=R<L.rank,cur=S.lake===L.id,b=S.best[L.id];
+  return `<div class="card lk ${cur?'sel':''}"><div class="pv" style="background:linear-gradient(${L.sky[0]},${L.sky[2]} 48%,${rgb(L.wf)} 50%,${rgb(L.wn)})"></div><div class="in"><div class="uh"><h3>${L.name}</h3><span class="lv">${lock?'Rank '+L.rank:'×'+L.mult+' coins'}</span></div><p>${L.blurb}</p><div class="tags"><span>Wind ${mph(L.wind[0])}–${mph(L.wind[1])} mph</span><span>Waves ${(L.wave[0]*3.28084).toFixed(1)}–${ft(L.wave[1])}</span>${b?`<span>Best ${yd(b.d)} · ${b.s} skips</span>`:''}</div>${cur?'<button class="buy" disabled>You are here</button>':lock?`<button class="buy" disabled>Unlocks at rank ${L.rank}</button>`:`<button class="buy go" data-lk="${L.id}">Go here</button>`}</div></div>`}).join('')}
  if(sheet==='profiles'){h=`<p class="sub">Each player has their own coins, upgrades, stones, outfits and records. Tap a name to change it.</p>`+P.list.map(x=>{const r=rankOf(x.xp).r,cur=x.id===P.cur,b=Object.values(x.best).reduce((a,y)=>Math.max(a,y.d||0),0);
-  return `<div class="card ${cur?'sel':''}"><input class="nm" data-pn="${esc(x.id)}" maxlength="14" value="${esc(x.name)}" aria-label="Player name"><p>Rank ${r} · ${title(r)} · ${fmt(x.coins)} coins · best ${b.toFixed(1)} m</p><div class="two">${P.list.length>1&&!cur?`<button class="ghost" data-pd="${esc(x.id)}">${delAsk===x.id?'Tap again to delete':'Delete'}</button>`:'<span></span>'}${cur?'<button class="buy" disabled style="margin:0">Playing</button>':`<button class="buy go" data-pu="${esc(x.id)}" style="margin:0">Play as ${esc(x.name)}</button>`}</div></div>`}).join('')+(P.list.length<8?'<button class="buy" data-pa="1">Add a player</button>':'')}
+  return `<div class="card ${cur?'sel':''}"><input class="nm" data-pn="${esc(x.id)}" maxlength="14" value="${esc(x.name)}" aria-label="Player name"><p>Rank ${r} · ${title(r)} · ${fmt(x.coins)} coins · best ${yd(b)}</p><div class="two">${P.list.length>1&&!cur?`<button class="ghost" data-pd="${esc(x.id)}">${delAsk===x.id?'Tap again to delete':'Delete'}</button>`:'<span></span>'}${cur?'<button class="buy" disabled style="margin:0">Playing</button>':`<button class="buy go" data-pu="${esc(x.id)}" style="margin:0">Play as ${esc(x.name)}</button>`}</div></div>`}).join('')+(P.list.length<8?'<button class="buy" data-pa="1">Add a player</button>':'')}
  if(sheet==='hero'){h=`<p class="sub">New looks for your hero. You have <b>${fmt(S.coins)}</b> coins.</p><div class="grid">`+OUTFITS.map(o=>{const own=S.fits.includes(o.id),eq=S.fit===o.id,lock=R<o.rank;
   const btn=eq?'<button class="buy" disabled>Wearing</button>':own?`<button class="buy go" data-fe="${o.id}">Wear</button>`:lock?`<button class="buy" disabled>Rank ${o.rank}</button>`:`<button class="buy" data-fb="${o.id}" ${S.coins<o.cost?'disabled':''}>${fmt(o.cost)} coins</button>`;
   return `<div class="card ${eq?'sel':''}"><div class="fit"><i style="background:linear-gradient(90deg,${o.tr} 0 22%,${o.j} 22% 78%,${o.tr} 78%);box-shadow:0 0 18px rgb(${o.gl.join(',')})"></i></div><h3 style="font-size:18px">${o.name}</h3>${btn}</div>`}).join('')+'</div>'}
@@ -450,7 +451,7 @@ $('shb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  if(b.dataset.eq){S.stone=b.dataset.eq;save();snd.tap()}
  if(b.dataset.mp){P.mp=+b.dataset.mp;save();snd.tap()}
  if(b.dataset.pu){useProfile(b.dataset.pu);closeSheet();toast('Playing as '+S.name,'p');return}
- if(b.dataset.pa){const id='p'+Date.now().toString(36);P.list.push({...fresh(),id,name:'Player '+(P.list.length+1)});save();snd.buy()}
+ if(b.dataset.pa){let id;do{id='p'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36)}while(P.list.some(x=>x.id===id));P.list.push({...fresh(),id,name:'Player '+(P.list.length+1)});save();snd.buy()}
  if(b.dataset.pd){if(delAsk===b.dataset.pd){P.list=P.list.filter(x=>x.id!==b.dataset.pd);P.msel=P.msel.map(v=>v===b.dataset.pd?'guest':v);delAsk='';save();toast('Player deleted')}else delAsk=b.dataset.pd}
  if(!b.dataset.pd)delAsk='';
  if(b.dataset.hs){const [i,h]=b.dataset.hs.split(':').map(Number);P.hs[i]=h;save();snd.tap()}
@@ -458,7 +459,7 @@ $('shb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  if(b.dataset.fe){S.fit=b.dataset.fe;save();snd.tap()}
  if(b.dataset.mr){P.mr=+b.dataset.mr;save();snd.tap()}
  if(b.dataset.ms){snd.tap();startMatch();return}
- if(b.dataset.lk){S.lake=b.dataset.lk;save();snd.tap();closeSheet();roll();cam.z=-6;splashes=[];toast(lake().name);return}
+ if(b.dataset.lk){D=false;S.lake=b.dataset.lk;save();snd.tap();closeSheet();roll();cam.z=-6;splashes=[];toast(lake().name);return}
  updHUD();renderSheet()});
 $('shb').addEventListener('input',e=>{const d=e.target.dataset;if(d.i!=null){P.names[+d.i]=e.target.value.slice(0,14);save()}
  if(d.pn!=null){const x=P.list.find(y=>y.id===d.pn);if(x){x.name=e.target.value.slice(0,14)||x.name;save();updHUD()}}});
@@ -525,9 +526,9 @@ function drawTrees(L){const st=5,z0=Math.ceil((cam.z+1.5)/st)*st;for(let z=z0+Ma
   else if(L.tree==='round'){ctx.fillStyle=rgb(mix(c,[70,45,25],.6));ctx.fillRect(p.x-w*.07,p.y-h*.5,w*.14,h*.5);ctx.fillStyle=rgb(c);ell(p.x,p.y-h*.62,w*.75,h*.36);ctx.fill();ctx.fillStyle=rgb(mix(c,[255,255,200],.12));ell(p.x-w*.2,p.y-h*.72,w*.35,h*.16);ctx.fill()}
   else{const rw=w*(.7+hash(n+2)*.6);ctx.fillStyle=rgb(c);ctx.fillRect(p.x-rw/2,p.y-h,rw,h);ctx.fillStyle=rgb(dk);ctx.fillRect(p.x+(side<0?rw*.1:-rw/2),p.y-h,rw*.4,h);ctx.fillStyle=rgb(mix(c,[255,220,180],.2));ctx.fillRect(p.x-rw/2,p.y-h,rw,Math.max(1,h*.05))}}}
 
-function drawMarkers(L){const list=[];for(let d=25;d<=400;d+=25)if(d>cam.z+1&&d<cam.z+260)list.push(d);list.reverse().forEach(d=>{const x=L.half-3,h=waveH(x,d,T),p=proj(x,h+.25,d);if(!p)return;
+function drawMarkers(L){const list=[];for(let y=25;y<=450;y+=25){const d=y/YD;if(d>cam.z+1&&d<cam.z+260)list.push(y)}list.reverse().forEach(y=>{const d=y/YD,x=L.half-3,h=waveH(x,d,T),p=proj(x,h+.25,d);if(!p)return;
   ctx.fillStyle='#ff6b4a';ell(p.x,p.y,.38*p.s,.38*p.s);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(p.x-.38*p.s,p.y-.06*p.s,.76*p.s,.12*p.s);
-  if(p.s>3){ctx.font=`900 ${clamp(p.s*.9,11,24)}px Nunito,sans-serif`;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,20,40,.55)';ctx.strokeText(d+' m',p.x,p.y-.6*p.s);ctx.fillStyle='#fff';ctx.fillText(d+' m',p.x,p.y-.6*p.s)}});
+  if(p.s>3){ctx.font=`900 ${clamp(p.s*.9,11,24)}px Nunito,sans-serif`;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,20,40,.55)';ctx.strokeText(y+' yd',p.x,p.y-.6*p.s);ctx.fillStyle='#fff';ctx.fillText(y+' yd',p.x,p.y-.6*p.s)}});
  const b=S.best[L.id];if(b&&b.d>3){const x=-(L.half-4),z=b.d,p=proj(x,waveH(x,z,T),z);if(p&&z>cam.z+1){const ph=2.4*p.s;ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(1,.07*p.s);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x,p.y-ph);ctx.stroke();
   ctx.fillStyle='#ffcf3a';poly([[p.x,p.y-ph],[p.x+1.2*p.s,p.y-ph+.35*p.s],[p.x,p.y-ph+.7*p.s]]);if(p.s>3){ctx.font=`900 ${clamp(p.s*.8,11,22)}px Nunito,sans-serif`;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,20,40,.55)';ctx.strokeText('Best',p.x,p.y-ph-.3*p.s);ctx.fillStyle='#ffcf3a';ctx.fillText('Best',p.x,p.y-ph-.3*p.s)}}}
  if(orb&&!orb.got){const y=waveH(orb.x,orb.z,T)+.7+.12*Math.sin(T*3),p=proj(orb.x,y,orb.z);if(p){const r=.45*p.s,g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,r*3);g.addColorStop(0,'rgba(120,255,210,.8)');g.addColorStop(1,'rgba(120,255,210,0)');ctx.fillStyle=g;ctx.fillRect(p.x-r*3,p.y-r*3,r*6,r*6);
@@ -620,9 +621,9 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const k=stat
 
 /* ---------- start ---------- */
 function start(d){const loc=loadLocal();P=loc||freshP();if(d&&typeof d==='object'&&(+d.updated||0)>(P.updated||0))P=normP(d);S=me();
- const b=Object.values(S.best).reduce((a,x)=>Math.max(a,x.d||0),0);$('tstat').textContent=S.throws?`Rank ${rankOf(S.xp).r} · ${title(rankOf(S.xp).r)} · longest skip ${b.toFixed(1)} m`:'Skip a stone across the lake. Train, earn coins, become a legend.';
+ const b=Object.values(S.best).reduce((a,x)=>Math.max(a,x.d||0),0);$('tstat').textContent=S.throws?`Rank ${rankOf(S.xp).r} · ${title(rankOf(S.xp).r)} · longest skip ${yd(b)}`:'Skip a stone across the lake. Train, earn coins, become a legend.';
  roll();updHUD();setUI();titleStat();requestAnimationFrame(t=>{last=t;frame(t)})}
-function titleStat(){const b=Object.values(S.best).reduce((a,x)=>Math.max(a,x.d||0),0),R=rankOf(S.xp).r;$('tstat').textContent=`Playing as ${S.name} · `+(S.throws?`rank ${R} · longest skip ${b.toFixed(1)} m`:'new player');$('tprof').style.display=''}
+function titleStat(){const b=Object.values(S.best).reduce((a,x)=>Math.max(a,x.d||0),0),R=rankOf(S.xp).r;$('tstat').textContent=`Playing as ${S.name} · `+(S.throws?`rank ${R} · longest skip ${yd(b)}`:'new player');$('tprof').style.display=''}
 const hot=window.claude?.hot;try{hot?.snapshot?.(()=>JSON.parse(JSON.stringify(P)))}catch(e){}
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }
