@@ -1,0 +1,17 @@
+{
+  "name": "Skipping Legends",
+  "short_name": "Skipping Legends",
+  "description": "Skip a stone across the lake, train, and become a legend.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#0a2a42",
+  "theme_color": "#0a2a42",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
