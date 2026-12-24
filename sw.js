@@ -1,6 +1,6 @@
 // Skipping Legends service worker: lets Chrome install the game and keeps a copy so it opens without signal.
 // It loads the newest version when online and falls back to the saved copy offline.
-var CACHE = "skipping-legends-v1";
+var CACHE = "skipping-legends-v2";
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(["./", "index.html", "art/title.jpg", "icon-192.png"]); }).then(function () { return self.skipWaiting(); }));
 });

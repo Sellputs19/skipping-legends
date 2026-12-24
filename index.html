@@ -26,7 +26,7 @@ h1,h2,h3,.big{font-family:"Lilita One",Nunito,system-ui,sans-serif;font-weight:4
 .pill{background:var(--panel);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:999px;padding:5px 11px;display:flex;align-items:center;gap:7px;font-size:14px;white-space:nowrap;min-height:34px}
 .coin{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3a8,#ffcf3a 45%,#d39412);box-shadow:inset 0 0 0 2px #b87d0c;flex:none}
 #coinv{font-size:16px}
-#rankp{flex:1;max-width:260px}
+#rankp{flex:1;max-width:280px;pointer-events:auto;cursor:pointer}
 #rankn{background:var(--sun);color:#3a2600;border-radius:50%;width:24px;height:24px;display:grid;place-items:center;font-size:14px;flex:none}
 .rk{display:grid;gap:3px;flex:1}
 .rk span{font-size:13px;line-height:1}
@@ -76,7 +76,7 @@ table.sc{width:100%;border-collapse:collapse;font-size:15px;text-align:left}tabl
 .toast.b{border-color:var(--mint);color:#c9ffef}
 .toast.p{border-color:#fff;color:var(--sun)}
 @keyframes tup{0%{opacity:0;transform:translateY(16px) scale(.9)}12%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-26px)}}
-.scrim{position:fixed;inset:0;background:rgba(3,16,28,.55);z-index:6;display:none;align-items:flex-end;justify-content:center}
+.scrim{position:fixed;inset:0;background:rgba(3,16,28,.55);z-index:9;display:none;align-items:flex-end;justify-content:center}
 .scrim.on{display:flex}
 .sheet{width:min(560px,100%);max-height:86vh;background:linear-gradient(#123c5c,#0a2a42);border-radius:24px 24px 0 0;border:1px solid var(--line);border-bottom:0;display:flex;flex-direction:column;animation:sup .25s ease-out}
 @keyframes sup{from{transform:translateY(40px);opacity:0}}
@@ -177,6 +177,7 @@ table.sc{width:100%;border-collapse:collapse;font-size:15px;text-align:left}tabl
 <div id="title">
   <div id="tstat"></div>
   <button id="playb">Play</button>
+  <button class="ghost" id="tprof" style="padding:0 18px">Switch player</button>
   <div id="syncp">Your progress saves on this device.</div>
 </div>
 
@@ -274,31 +275,39 @@ function norm(o){const f=fresh();if(!o||typeof o!=='object')return f;const r={..
  r.coins=Math.max(0,+r.coins||0);r.xp=Math.max(0,+r.xp||0);r.throws=+r.throws||0;r.updated=+r.updated||0;
  r.owned=Array.isArray(o.owned)?o.owned.filter(id=>STONES.some(s=>s.id===id)):['pebble'];if(!r.owned.includes('pebble'))r.owned.unshift('pebble');
  r.best=o.best&&typeof o.best==='object'?{...o.best}:{};if(!r.owned.includes(r.stone))r.stone='pebble';if(!LAKES.some(l=>l.id===r.lake))r.lake='willow';r.boost=!!r.boost;r.sound=r.sound!==false;r.names=f.names.map((n,i)=>typeof(o.names||[])[i]==='string'?o.names[i].slice(0,14):n);r.mp=[2,3,4].includes(o.mp)?o.mp:2;r.mr=[3,5].includes(o.mr)?o.mr:3;r.hs=f.hs.map((v,i)=>clamp(Math.floor(+((o.hs||[])[i])||0),0,3));r.fits=Array.isArray(o.fits)?o.fits.filter(id=>OUTFITS.some(x=>x.id===id)):['classic'];if(!r.fits.includes('classic'))r.fits.unshift('classic');if(!r.fits.includes(r.fit))r.fit='classic';r.ghost=o.ghost&&typeof o.ghost==='object'?{...o.ghost}:{};r.daily=o.daily&&typeof o.daily==='object'?{...o.daily}:null;return r}
-let S=fresh();
-function loadLocal(){try{const t=localStorage.getItem(KEY);return t?norm(JSON.parse(t)):null}catch(e){return null}}
-function save(){S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}queuePush()}
+const freshP=()=>({v:2,cur:'p1',list:[{...fresh(),id:'p1',name:'Player 1'}],sound:true,names:['Player 1','Player 2','Player 3','Player 4'],mp:2,mr:3,hs:[0,0,0,0],msel:['p1','guest','guest','guest'],updated:0});
+function normP(o){const f=freshP();if(!o||typeof o!=='object')return f;
+ if(o.v!==2||!Array.isArray(o.list)){const s=norm(o);s.id='p1';s.name='Player 1';f.list=[s];f.sound=s.sound;f.names=s.names;f.mp=s.mp;f.mr=s.mr;f.hs=s.hs;f.updated=s.updated;return f}
+ const p={...f,...o};p.list=o.list.slice(0,8).map((x,i)=>{const s=norm(x);s.id=typeof x.id==='string'?x.id.slice(0,20):'p'+(i+1);s.name=typeof x.name==='string'&&x.name.trim()?x.name.slice(0,14):'Player '+(i+1);return s});
+ if(!p.list.length)p.list=f.list;if(!p.list.some(s=>s.id===p.cur))p.cur=p.list[0].id;p.sound=o.sound!==false;p.updated=+o.updated||0;
+ p.names=f.names.map((n,i)=>typeof(o.names||[])[i]==='string'?o.names[i].slice(0,14):n);p.mp=[2,3,4].includes(o.mp)?o.mp:2;p.mr=[3,5].includes(o.mr)?o.mr:3;p.hs=f.hs.map((v,i)=>clamp(Math.floor(+((o.hs||[])[i])||0),0,3));
+ p.msel=f.msel.map((v,i)=>{const x=(o.msel||[])[i];return x==='guest'||p.list.some(s=>s.id===x)?x:'guest'});return p}
+let P=freshP(),S=P.list[0];
+const me=()=>P.list.find(s=>s.id===P.cur)||P.list[0];
+function loadLocal(){try{const t=localStorage.getItem(KEY);return t?normP(JSON.parse(t)):null}catch(e){return null}}
+function save(){S.updated=P.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}queuePush()}
 function rankOf(xp){let r=1,need=150,acc=0;while(xp>=acc+need){acc+=need;r++;need=Math.round(need*1.5)}return{r,into:xp-acc,need}}
 const title=r=>r<=TITLES.length?TITLES[r-1]:'Skipping Legend '+'I'.repeat(Math.min(5,r-TITLES.length+1));
 const stoneD=()=>STONES.find(s=>s.id===S.stone)||STONES[0];
-const lake=()=>LAKES.find(l=>l.id===(D&&S.daily?S.daily.lake:S.lake))||LAKES[0];
+const lake=()=>LAKES.find(l=>l.id===(M?M.lake:D&&S.daily?S.daily.lake:S.lake))||LAKES[0];
 function stats(){const u=S.up,s=stoneD(),hs=M&&M.p[M.turn]?M.p[M.turn].hs:0;return{vmax:(13+u.str*.9+s.spd)*(1+hs*.1),spin:1+u.spin*.13+s.spin,meter:(1-u.touch*.045)*(1-hs*.12),pzT:2.5+u.touch*.45+hs*1.5,pzP:.05+u.touch*.008+hs*.03,qw:9+u.touch*.35+s.spin*2,wind:1-u.bal*.05,chop:1-u.bal*.045,coin:1+u.coach*.08,glide:s.glide,lift:s.lift,hold:s.spin}}
 
 /* ---------- cloud sync (phone and tablet) ---------- */
 let DOC=null,dbOk=false,pushing=false,pushAgain=false,pushT=0;
 function queuePush(){if(!dbOk||!DOC)return;clearTimeout(pushT);pushT=setTimeout(push,1200)}
-async function push(){if(!dbOk||!DOC)return;if(pushing){pushAgain=true;return}pushing=true;try{await DOC.set(JSON.parse(JSON.stringify(S)))}catch(e){}pushing=false;if(pushAgain){pushAgain=false;push()}}
+async function push(){if(!dbOk||!DOC)return;if(pushing){pushAgain=true;return}pushing=true;try{await DOC.set(JSON.parse(JSON.stringify(P)))}catch(e){}pushing=false;if(pushAgain){pushAgain=false;push()}}
 async function pull(first){if(!DOC)return;try{for(let i=0;i<3;i++){const snap=await DOC.get();if(snap.metadata&&snap.metadata.fromCache){await new Promise(r=>setTimeout(r,2500));continue}
-  if(snap.exists){const r=snap.data();if(r&&(+r.updated||0)>(S.updated||0)&&(phase==='aim'||phase==='title'||phase==='result')){S=norm(JSON.parse(JSON.stringify(r)));try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}updHUD();if(phase==='aim')roll();if(!first)toast('Progress synced','b')}}
+  if(snap.exists){const r=snap.data();if(r&&(+r.updated||0)>(P.updated||0)&&!M&&(phase==='aim'||phase==='title'||phase==='result')){P=normP(JSON.parse(JSON.stringify(r)));S=me();try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}updHUD();if(phase==='aim')roll();if(!first)toast('Progress synced','b')}}
   dbOk=true;$('syncp').textContent='Your progress saves on this device and syncs to your Claude account.';
-  const rem=snap.exists?(+snap.data().updated||0):0;if(S.throws>0&&(S.updated||0)>rem)push();return}}catch(e){}}
+  const rem=snap.exists?(+snap.data().updated||0):0;if(P.list.some(x=>x.throws>0)&&(P.updated||0)>rem)push();return}}catch(e){}}
 (async()=>{try{const db=await window.claude?.use?.('db');const u=await window.claude?.use?.('user');if(!db||!u)return;const id=await u.id();if(!id)return;DOC=db.doc('data/users/'+id+'/save');pull(true)}catch(e){}})();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull(false)});
 
 /* ---------- sound ---------- */
 let AC=null,NB=null;
 function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){AC=null}return AC}
-function tone(f1,f2,dur,vol,type='sine',delay=0){if(!S.sound)return;const a=ac();if(!a)return;try{const t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f2),t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.03)}catch(e){}}
-function noise(dur,f,q,vol,type='bandpass'){if(!S.sound)return;const a=ac();if(!a)return;try{if(!NB){NB=a.createBuffer(1,a.sampleRate,a.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+function tone(f1,f2,dur,vol,type='sine',delay=0){if(!P.sound)return;const a=ac();if(!a)return;try{const t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f2),t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.03)}catch(e){}}
+function noise(dur,f,q,vol,type='bandpass'){if(!P.sound)return;const a=ac();if(!a)return;try{if(!NB){NB=a.createBuffer(1,a.sampleRate,a.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
  const t=a.currentTime,src=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();src.buffer=NB;fl.type=type;fl.frequency.value=f;fl.Q.value=q;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);src.connect(fl).connect(g).connect(a.destination);src.start(t,Math.random()*.5,dur+.05)}catch(e){}}
 const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 const snd={skip(v){noise(.09,1100+v*45,1.3,.35);tone(650+v*18,330,.07,.1,'triangle')},plunk(){tone(300,70,.32,.25);noise(.4,500,.7,.45,'lowpass')},
@@ -339,7 +348,7 @@ function physStep(dt){const k=stats(),w=windNow(),rx=s.vx-w.x,rz=s.vz-w.z,ry=s.v
  s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;T+=dt;s.rot+=dt*s.spin*30;
  const L=lake();if(Math.abs(s.x)>L.half){s.x=Math.sign(s.x)*L.half;return end('reeds')}
  if(orb&&!orb.got&&Math.abs(s.z-orb.z)<1.1&&Math.abs(s.x-orb.x)<1.6&&s.y<1.6)grabOrb();
- while(run.msD<DIST_MS.length&&s.z>=DIST_MS[run.msD][0]){const m=DIST_MS[run.msD++];run.ms.push({l:m[0]+' m',c:m[1]});toast(M?`${m[0]} m!`:`${m[0]} m!  +${m[1]}`);snd.coin()}
+ while(run.msD<DIST_MS.length&&s.z>=DIST_MS[run.msD][0]){const m=DIST_MS[run.msD++];run.ms.push({l:m[0]+' m',c:m[1]});toast(M&&!M.p[M.turn].pid?`${m[0]} m!`:`${m[0]} m!  +${m[1]}`);snd.coin()}
  const h=waveH(s.x,s.z,T);if(s.y<=h&&s.vy<0)contact(h,k)}
 function contact(h,k){const vh=Math.hypot(s.vx,s.vz),slope=waveS(s.x,s.z,T)*(s.vz/vh),beta=Math.atan2(-s.vy,vh)*DEG+Math.atan(slope)*DEG,q=qual(s.tilt);s.y=h;
  if(vh<1.6)return end('slow');if(beta>20+16*q)return end('dug');
@@ -349,7 +358,7 @@ function contact(h,k){const vh=Math.hypot(s.vx,s.vz),slope=waveS(s.x,s.z,T)*(s.v
  run.skips++;s.spin*=.93+k.hold*.04;const wob=(.5+C.amp*5*k.chop)/Math.max(.25,s.spin);s.tilt=clamp(s.tilt+(Math.random()-.5)*2*wob+.3/Math.max(.3,s.spin),0,70);
  splashes.push({x:s.x,z:s.z,t:0,big:false});snd.skip(nvh);if(run.skips%3===0)buzz(8);pops.push({tx:String(run.skips),x:s.x,y:h+.5,z:s.z,t:0});
  if(orb&&!orb.got&&Math.hypot(s.x-orb.x,s.z-orb.z)<2.6)grabOrb();
- while(run.msS<SKIP_MS.length&&run.skips>=SKIP_MS[run.msS][0]){const m=SKIP_MS[run.msS++];run.ms.push({l:m[0]+' skips',c:m[1]});toast(M?`${m[0]} skips!`:`${m[0]} skips!  +${m[1]}`);snd.coin()}}
+ while(run.msS<SKIP_MS.length&&run.skips>=SKIP_MS[run.msS][0]){const m=SKIP_MS[run.msS++];run.ms.push({l:m[0]+' skips',c:m[1]});toast(M&&!M.p[M.turn].pid?`${m[0]} skips!`:`${m[0]} skips!  +${m[1]}`);snd.coin()}}
 function grabOrb(){orb.got=true;splashes.push({x:orb.x,z:orb.z,t:0,big:true,glow:true});snd.boost();buzz(25);
  if(!S.boost){S.boost=true;run.boostGot=true;toast('Boost! +5% on your next throw','b');updHUD()}else{run.orbCoins+=20;run.ms.push({l:'Boost orb',c:20});toast('Boost orb +20','b')}}
 function end(reason){if(!s.alive)return;s.alive=false;run.reason=reason;s.vx=s.vz=s.vy=0;endT=0;phase='sink';splashes.push({x:s.x,z:s.z,t:0,big:true});snd.plunk();buzz(20);updLive()}
@@ -366,9 +375,9 @@ function finish(){if(phase!=='sink')return;phase='result';if(M)return matchFinis
 
 /* ---------- UI ---------- */
 function toast(t,c=''){const e=document.createElement('div');e.className='toast '+c;e.textContent=t;$('toasts').appendChild(e);setTimeout(()=>e.remove(),1850)}
-function updHUD(){$('coinv').textContent=fmt(S.coins);const R=rankOf(S.xp);$('rankn').textContent=R.r;$('rankt').textContent=title(R.r);$('xpb').style.width=(R.into/R.need*100)+'%';
+function updHUD(){$('coinv').textContent=fmt(S.coins);const R=rankOf(S.xp);$('rankn').textContent=R.r;$('rankt').textContent=(S.name?S.name+' · ':'')+title(R.r);$('xpb').style.width=(R.into/R.need*100)+'%';
  $('boostp').classList.toggle('on',S.boost);
- $('snd').innerHTML=S.sound?'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="M16 9l5 6M21 9l-5 6"/></svg>';
+ $('snd').innerHTML=P.sound?'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="M16 9l5 6M21 9l-5 6"/></svg>';
  $('trainDot').classList.toggle('on',UPG.some(u=>S.up[u.id]<u.max&&S.coins>=cost(u,S.up[u.id])));
  const L=lake(),b=S.best[L.id];$('laket').textContent=L.name+(b&&b.d>0?` · best ${b.d.toFixed(1)} m, ${b.s} skips`:'');}
 function setUI(){const aimP=phase==='aim',pre=aimP||phase==='tilt'||phase==='power'||phase==='windup';$('throwb').classList.toggle('on',aimP);$('nav').classList.toggle('on',aimP&&!M);$('laket').classList.toggle('on',aimP&&!M);
@@ -402,19 +411,21 @@ function showResult(r){const R=rankOf(S.xp),k=r.k;
 function dailyBlock(){const y=S.daily,nm=['Bronze','Silver','Gold'],L=LAKES.find(l=>l.id===y.lake);return `<div style="display:grid;gap:6px"><div style="font-size:15px;text-align:left">Daily challenge at ${L.name} · best today ${y.best.toFixed(1)} m · ${Math.max(0,3-y.tries)} ${3-y.tries===1?'try':'tries'} left</div><div class="tiers">${y.t.map((v,i)=>`<div class="${y.best>=v?'got':''}"><b>${v} m</b>${nm[i]} · ${fmt([100,250,600][i]*L.mult)}</div>`).join('')}</div></div>`}
 function unlockText(a,b){const u=[];LAKES.forEach(l=>{if(l.rank>a&&l.rank<=b)u.push(l.name)});STONES.forEach(s=>{if(s.rank>a&&s.rank<=b&&s.cost)u.push(s.name)});return u.length?'Unlocked: '+u.join(', ')+'.':''}
 function closeResult(){$('result').classList.remove('on');toAim()}
-function toAim(){if(D&&S.daily.tries>=3)D=false;phase='aim';s=null;if(!M||M.turn===0){roll();if(M)orb=null}updHUD();setUI()}
-function startMatch(){D=false;M={p:S.names.slice(0,S.mp).map((n,i)=>({n:n.trim()||'Player '+(i+1),hs:S.hs[i],tot:0,ds:[]})),R:S.mr,r:1,turn:0};closeSheet();splashes=[];toAim();toast('Match on!','p')}
+function toAim(){setTurn();if(D&&S.daily.tries>=3)D=false;phase='aim';s=null;if(!M||M.turn===0){roll();if(M)orb=null}updHUD();setUI()}
+function setTurn(){if(M){S=M.p[M.turn].obj}else S=me()}
+function startMatch(){const sel=P.msel.slice(0,P.mp),ids=sel.filter(v=>v!=='guest');if(new Set(ids).size<ids.length){toast('Pick a different player for each spot');return}
+ D=false;const lk=me().lake;M={lake:lk,p:sel.map((v,i)=>{const pr=v==='guest'?null:P.list.find(x=>x.id===v);const n=pr?pr.name:(P.names[i].trim()||'Guest '+(i+1));return{pid:pr?pr.id:null,obj:pr||{...fresh(),name:n,lake:lk},n,hs:P.hs[i],tot:0,ds:[],won:0}}),R:P.mr,r:1,turn:0};closeSheet();splashes=[];toAim();toast('Match on!','p')}
 function board(){const o=[...M.p].sort((a,b)=>b.tot-a.tot);return `<table class="sc"><tr><th>Player</th><th>Throws</th><th>Total</th></tr>${o.map((p,i)=>`<tr class="${i===0?'me':''}"><td>${esc(p.n)}${p.hs?` <span class="hsl">+${p.hs*10}%</span>`:''}</td><td>${p.ds.map(d=>d.toFixed(0)).join(', ')||'–'}</td><td>${p.tot.toFixed(1)} m</td></tr>`).join('')}</table>`}
-function matchFinish(){const d=Math.max(0,s.z),p=M.p[M.turn];p.ds.push(d);p.tot+=d;M.turn++;if(M.turn>=M.p.length){M.turn=0;M.r++}const done=M.r>M.R;
+function matchFinish(){const d=Math.max(0,s.z),p=M.p[M.turn];p.ds.push(d);p.tot+=d;let gain=0;if(p.pid){const L=lake(),k=stats(),pc=(perf.t?1:0)+(perf.p?1:0),base=d*.5+run.skips*1.5+pc*10,msc=run.ms.reduce((a,m)=>a+m.c,0);let mult=C.mult*L.mult*k.coin;if(run.reason==='reeds')mult*=.5;gain=Math.round((base+msc)*mult);const xp=Math.round((d+run.skips*2+pc*8)*L.mult),r0=rankOf(S.xp).r;S.xp+=xp;const r1=rankOf(S.xp).r;for(let r=r0+1;r<=r1;r++)gain+=50*r;S.coins+=gain;S.throws++;p.won+=gain;save()}M.turn++;if(M.turn>=M.p.length){M.turn=0;M.r++}const done=M.r>M.R;
  let h;if(done){const o=[...M.p].sort((a,b)=>b.tot-a.tot),tie=o[1]&&Math.abs(o[0].tot-o[1].tot)<.05;snd.boost();
   h=`<span class="badge">Match over</span><div class="big" style="font-size:44px">${tie?'It’s a tie!':esc(o[0].n)+' wins!'}</div><div class="meta">${esc(p.n)} threw ${d.toFixed(1)} m on the last throw.</div>${board()}<div class="two"><button class="ghost" id="mdone">Done</button><button class="buy go" id="mre" style="margin:0">Rematch</button></div>`}
- else{const nx=M.p[M.turn];h=`<div class="meta">${esc(p.n)}</div><div class="big">${d.toFixed(1)} m</div><div class="meta">${run.skips} ${run.skips===1?'skip':'skips'}${reasonTxt[run.reason]&&run.reason==='reeds'?' · into the reeds':''}</div>${board()}<div class="meta">Round ${M.r} of ${M.R}${M.turn===0?', new wind and waves':''}</div><button class="buy go" id="mnext">Pass to ${esc(nx.n)}</button>`}
+ else{const nx=M.p[M.turn];h=`<div class="meta">${esc(p.n)}</div><div class="big">${d.toFixed(1)} m</div><div class="meta">${run.skips} ${run.skips===1?'skip':'skips'}${run.reason==='reeds'?' · into the reeds':''}${p.pid?` · +${fmt(gain)} coins for ${esc(p.n)}`:''}</div>${board()}<div class="meta">Round ${M.r} of ${M.R}${M.turn===0?', new wind and waves':''}</div><button class="buy go" id="mnext">Pass to ${esc(nx.n)}</button>`}
  $('resb').innerHTML=h;$('result').classList.add('on');
- if(done){$('mdone').onclick=()=>{snd.tap();M=null;closeResult()};$('mre').onclick=()=>{snd.tap();M.p.forEach(q=>{q.tot=0;q.ds=[]});M.r=1;M.turn=0;closeResult()}}else $('mnext').onclick=()=>{snd.tap();closeResult()}}
+ if(done){$('mdone').onclick=()=>{snd.tap();M=null;S=me();closeResult()};$('mre').onclick=()=>{snd.tap();M.p.forEach(q=>{q.tot=0;q.ds=[]});M.r=1;M.turn=0;closeResult()}}else $('mnext').onclick=()=>{snd.tap();closeResult()}}
 
 /* sheets */
-let sheet='';
-function openSheet(k){sheet=k;$('sht').textContent={train:'Train',stones:'Stones',hero:'Hero',lakes:'Lakes',match:'Match'}[k];renderSheet();$('sheetw').classList.add('on')}
+let sheet='',delAsk='';
+function openSheet(k){sheet=k;$('sht').textContent={train:'Train',stones:'Stones',hero:'Hero',lakes:'Lakes',match:'Match',profiles:'Players'}[k];renderSheet();$('sheetw').classList.add('on')}
 function renderSheet(){const R=rankOf(S.xp).r;let h='';
  if(sheet==='train'){h=`<p class="sub">Spend coins to get stronger. You have <b>${fmt(S.coins)}</b> coins.</p>`+UPG.map(u=>{const l=S.up[u.id],mx=l>=u.max,c=cost(u,l);
   return `<div class="card"><div class="uh"><h3>${u.name}</h3><span class="lv">Level ${l} of ${u.max}</span></div><p>${u.desc}</p><div class="pips">${Array.from({length:u.max},(_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</div><p class="eff">${u.eff(l)}${mx?'':' → next: '+u.eff(l+1).replace(/^.*?(\d[\d.]*)/,'$1').split(' ')[0]}</p><button class="buy" data-up="${u.id}" ${mx||S.coins<c?'disabled':''}>${mx?'Maxed out':`Upgrade · ${fmt(c)} coins`}</button></div>`}).join('')}
@@ -424,32 +435,43 @@ function renderSheet(){const R=rankOf(S.xp).r;let h='';
   return `<div class="card ${eq?'sel':''}"><div class="stone"><i style="background:radial-gradient(ellipse at 35% 35%,${st.col[0]},${st.col[1]})"></i></div><h3 style="font-size:18px">${st.name}</h3><p style="font-size:13px">${st.about}</p><div class="bars">${bar('Speed',st.spd/3)}${bar('Glide',st.glide/.08)}${bar('Lift',st.lift/.05)}${bar('Spin',st.spin/.5)}</div>${btn}</div>`}).join('')+'</div>'}
  if(sheet==='lakes'){const all=Object.values(S.best).reduce((a,b)=>Math.max(a,b.d||0),0);h=`<p class="sub">${S.throws} throws so far · longest ${all.toFixed(1)} m. Harder lakes pay more coins.</p>`+LAKES.map(L=>{const lock=R<L.rank,cur=S.lake===L.id,b=S.best[L.id];
   return `<div class="card lk ${cur?'sel':''}"><div class="pv" style="background:linear-gradient(${L.sky[0]},${L.sky[2]} 48%,${rgb(L.wf)} 50%,${rgb(L.wn)})"></div><div class="in"><div class="uh"><h3>${L.name}</h3><span class="lv">${lock?'Rank '+L.rank:'×'+L.mult+' coins'}</span></div><p>${L.blurb}</p><div class="tags"><span>Wind ${L.wind[0]}–${L.wind[1]} km/h</span><span>Waves ${L.wave[0]}–${L.wave[1]} m</span>${b?`<span>Best ${b.d.toFixed(1)} m · ${b.s} skips</span>`:''}</div>${cur?'<button class="buy" disabled>You are here</button>':lock?`<button class="buy" disabled>Unlocks at rank ${L.rank}</button>`:`<button class="buy go" data-lk="${L.id}">Go here</button>`}</div></div>`}).join('')}
+ if(sheet==='profiles'){h=`<p class="sub">Each player has their own coins, upgrades, stones, outfits and records. Tap a name to change it.</p>`+P.list.map(x=>{const r=rankOf(x.xp).r,cur=x.id===P.cur,b=Object.values(x.best).reduce((a,y)=>Math.max(a,y.d||0),0);
+  return `<div class="card ${cur?'sel':''}"><input class="nm" data-pn="${esc(x.id)}" maxlength="14" value="${esc(x.name)}" aria-label="Player name"><p>Rank ${r} · ${title(r)} · ${fmt(x.coins)} coins · best ${b.toFixed(1)} m</p><div class="two">${P.list.length>1&&!cur?`<button class="ghost" data-pd="${esc(x.id)}">${delAsk===x.id?'Tap again to delete':'Delete'}</button>`:'<span></span>'}${cur?'<button class="buy" disabled style="margin:0">Playing</button>':`<button class="buy go" data-pu="${esc(x.id)}" style="margin:0">Play as ${esc(x.name)}</button>`}</div></div>`}).join('')+(P.list.length<8?'<button class="buy" data-pa="1">Add a player</button>':'')}
  if(sheet==='hero'){h=`<p class="sub">New looks for your hero. You have <b>${fmt(S.coins)}</b> coins.</p><div class="grid">`+OUTFITS.map(o=>{const own=S.fits.includes(o.id),eq=S.fit===o.id,lock=R<o.rank;
   const btn=eq?'<button class="buy" disabled>Wearing</button>':own?`<button class="buy go" data-fe="${o.id}">Wear</button>`:lock?`<button class="buy" disabled>Rank ${o.rank}</button>`:`<button class="buy" data-fb="${o.id}" ${S.coins<o.cost?'disabled':''}>${fmt(o.cost)} coins</button>`;
   return `<div class="card ${eq?'sel':''}"><div class="fit"><i style="background:linear-gradient(90deg,${o.tr} 0 22%,${o.j} 22% 78%,${o.tr} 78%);box-shadow:0 0 18px rgb(${o.gl.join(',')})"></i></div><h3 style="font-size:18px">${o.name}</h3>${btn}</div>`}).join('')+'</div>'}
- if(sheet==='match'){h=`<p class="sub">Pass the phone and take turns. Each round everyone throws in the same wind and waves, using your training and stone. The longest total distance wins. Matches don’t earn coins.</p>
-  <div class="card"><h3>Players</h3><div class="chips" style="margin-top:8px">${[2,3,4].map(n=>`<button data-mp="${n}" class="${S.mp===n?'on':''}">${n}</button>`).join('')}</div><div style="margin-top:6px">${S.names.slice(0,S.mp).map((n,i)=>`<div class="prow"><input class="nm" id="nm${i}" data-i="${i}" maxlength="14" value="${esc(n)}" aria-label="Player ${i+1} name"><div class="chips"><span class="hsl" style="align-self:center">Head start</span>${['Off','+10%','+20%','+30%'].map((l,h)=>`<button data-hs="${i}:${h}" class="${S.hs[i]===h?'on':''}">${l}</button>`).join('')}</div></div>`).join('')}<p class="hsl" style="margin:8px 0 0">A head start adds throw power, slows the meters and widens the perfect zones. Good for kids.</p></div></div>
-  <div class="card"><h3>Rounds</h3><div class="chips" style="margin-top:8px">${[3,5].map(n=>`<button data-mr="${n}" class="${S.mr===n?'on':''}">${n}</button>`).join('')}</div></div><button class="buy go" data-ms="1">Start match</button>`}
+ if(sheet==='match'){h=`<p class="sub">Pass the phone and take turns. Each round everyone throws in the same wind and waves. Players use their own upgrades, stone and outfit, and earn coins and XP for their own profile. Guests use starter gear. The longest total distance wins.</p>
+  <div class="card"><h3>Players</h3><div class="chips" style="margin-top:8px">${[2,3,4].map(n=>`<button data-mp="${n}" class="${P.mp===n?'on':''}">${n}</button>`).join('')}</div><div style="margin-top:6px">${P.names.slice(0,P.mp).map((n,i)=>`<div class="prow"><select class="nm" data-sl="${i}" aria-label="Player ${i+1}">${P.list.map(x=>`<option value="${esc(x.id)}" ${P.msel[i]===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}<option value="guest" ${P.msel[i]==='guest'?'selected':''}>Guest (no progress saved)</option></select>${P.msel[i]==='guest'?`<input class="nm" id="nm${i}" data-i="${i}" maxlength="14" value="${esc(n)}" aria-label="Guest ${i+1} name">`:''}<div class="chips"><span class="hsl" style="align-self:center">Head start</span>${['Off','+10%','+20%','+30%'].map((l,h)=>`<button data-hs="${i}:${h}" class="${P.hs[i]===h?'on':''}">${l}</button>`).join('')}</div></div>`).join('')}<p class="hsl" style="margin:8px 0 0">A head start adds throw power, slows the meters and widens the perfect zones. Good for kids.</p></div></div>
+  <div class="card"><h3>Rounds</h3><div class="chips" style="margin-top:8px">${[3,5].map(n=>`<button data-mr="${n}" class="${P.mr===n?'on':''}">${n}</button>`).join('')}</div></div><button class="buy go" data-ms="1">Start match</button>`}
  $('shb').innerHTML=h}
 $('shb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
  if(b.dataset.up){const u=UPG.find(x=>x.id===b.dataset.up),l=S.up[u.id],c=cost(u,l);if(l<u.max&&S.coins>=c){S.coins-=c;S.up[u.id]++;save();snd.buy();buzz(15);toast(`${u.name} level ${S.up[u.id]}`)}}
  if(b.dataset.st){const st=STONES.find(x=>x.id===b.dataset.st);if(S.coins>=st.cost&&!S.owned.includes(st.id)){S.coins-=st.cost;S.owned.push(st.id);S.stone=st.id;save();snd.buy();toast(st.name+' is yours')}}
  if(b.dataset.eq){S.stone=b.dataset.eq;save();snd.tap()}
- if(b.dataset.mp){S.mp=+b.dataset.mp;save();snd.tap()}
- if(b.dataset.hs){const [i,h]=b.dataset.hs.split(':').map(Number);S.hs[i]=h;save();snd.tap()}
+ if(b.dataset.mp){P.mp=+b.dataset.mp;save();snd.tap()}
+ if(b.dataset.pu){useProfile(b.dataset.pu);closeSheet();toast('Playing as '+S.name,'p');return}
+ if(b.dataset.pa){const id='p'+Date.now().toString(36);P.list.push({...fresh(),id,name:'Player '+(P.list.length+1)});save();snd.buy()}
+ if(b.dataset.pd){if(delAsk===b.dataset.pd){P.list=P.list.filter(x=>x.id!==b.dataset.pd);P.msel=P.msel.map(v=>v===b.dataset.pd?'guest':v);delAsk='';save();toast('Player deleted')}else delAsk=b.dataset.pd}
+ if(!b.dataset.pd)delAsk='';
+ if(b.dataset.hs){const [i,h]=b.dataset.hs.split(':').map(Number);P.hs[i]=h;save();snd.tap()}
  if(b.dataset.fb){const o=OUTFITS.find(x=>x.id===b.dataset.fb);if(S.coins>=o.cost&&!S.fits.includes(o.id)){S.coins-=o.cost;S.fits.push(o.id);S.fit=o.id;save();snd.buy();toast(o.name+' unlocked')}}
  if(b.dataset.fe){S.fit=b.dataset.fe;save();snd.tap()}
- if(b.dataset.mr){S.mr=+b.dataset.mr;save();snd.tap()}
+ if(b.dataset.mr){P.mr=+b.dataset.mr;save();snd.tap()}
  if(b.dataset.ms){snd.tap();startMatch();return}
  if(b.dataset.lk){S.lake=b.dataset.lk;save();snd.tap();closeSheet();roll();cam.z=-6;splashes=[];toast(lake().name);return}
  updHUD();renderSheet()});
-$('shb').addEventListener('input',e=>{const i=e.target.dataset.i;if(i!=null){S.names[+i]=e.target.value.slice(0,14);save()}});
+$('shb').addEventListener('input',e=>{const d=e.target.dataset;if(d.i!=null){P.names[+d.i]=e.target.value.slice(0,14);save()}
+ if(d.pn!=null){const x=P.list.find(y=>y.id===d.pn);if(x){x.name=e.target.value.slice(0,14)||x.name;save();updHUD()}}});
+$('shb').addEventListener('change',e=>{const d=e.target.dataset;if(d.sl!=null){P.msel[+d.sl]=e.target.value;save();renderSheet()}});
+function useProfile(id){if(M)return;P.cur=id;S=me();save();if(phase==='aim')roll();updHUD();setUI();titleStat()}
+$('rankp').addEventListener('click',()=>{if(phase==='aim'&&!M&&!D||phase==='title'){snd.tap();openSheet('profiles')}});
+$('tprof').onclick=()=>{ac();snd.tap();openSheet('profiles')};
 $('dailyb').onclick=()=>{if(phase!=='aim'||M||D)return;ac();snd.tap();const y=dailyFor();if(y.tries>=3)return;D=true;splashes=[];cam.z=-6;roll();updHUD();setUI();toast('Daily challenge','p')};
-$('mquit').onclick=()=>{snd.tap();if(D&&!M){D=false;toAim();return}M=null;toAim();toast('Match ended')};
+$('mquit').onclick=()=>{snd.tap();if(D&&!M){D=false;toAim();return}M=null;S=me();toAim();toast('Match ended')};
 function closeSheet(){$('sheetw').classList.remove('on');updHUD()}
 $('shx').onclick=closeSheet;$('sheetw').addEventListener('click',e=>{if(e.target.id==='sheetw')closeSheet()});
 document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>{ac();snd.tap();openSheet(b.dataset.s)}));
-$('snd').onclick=()=>{S.sound=!S.sound;save();updHUD();if(S.sound){ac();snd.tap()}};
+$('snd').onclick=()=>{P.sound=!P.sound;save();updHUD();if(P.sound){ac();snd.tap()}};
 $('throwb').addEventListener('pointerdown',e=>{e.stopPropagation();if(phase!=='aim')return;ac();snd.tap();if(!S.seenHelp){S.seenHelp=true;save()}phase='tilt';mT=0;setUI()});
 $('playb').onclick=()=>{ac();snd.tap();$('title').classList.add('off');toAim()};
 
@@ -597,10 +619,11 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const k=stat
  requestAnimationFrame(frame)}
 
 /* ---------- start ---------- */
-function start(d){const loc=loadLocal();S=loc||fresh();if(d&&typeof d==='object'&&(+d.updated||0)>(S.updated||0))S=norm(d);
+function start(d){const loc=loadLocal();P=loc||freshP();if(d&&typeof d==='object'&&(+d.updated||0)>(P.updated||0))P=normP(d);S=me();
  const b=Object.values(S.best).reduce((a,x)=>Math.max(a,x.d||0),0);$('tstat').textContent=S.throws?`Rank ${rankOf(S.xp).r} · ${title(rankOf(S.xp).r)} · longest skip ${b.toFixed(1)} m`:'Skip a stone across the lake. Train, earn coins, become a legend.';
- roll();updHUD();setUI();requestAnimationFrame(t=>{last=t;frame(t)})}
-const hot=window.claude?.hot;try{hot?.snapshot?.(()=>JSON.parse(JSON.stringify(S)))}catch(e){}
+ roll();updHUD();setUI();titleStat();requestAnimationFrame(t=>{last=t;frame(t)})}
+function titleStat(){const b=Object.values(S.best).reduce((a,x)=>Math.max(a,x.d||0),0),R=rankOf(S.xp).r;$('tstat').textContent=`Playing as ${S.name} · `+(S.throws?`rank ${R} · longest skip ${b.toFixed(1)} m`:'new player');$('tprof').style.display=''}
+const hot=window.claude?.hot;try{hot?.snapshot?.(()=>JSON.parse(JSON.stringify(P)))}catch(e){}
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }
 </script>
