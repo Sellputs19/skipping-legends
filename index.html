@@ -83,7 +83,8 @@ table.sc{width:100%;border-collapse:collapse;font-size:15px;text-align:left}tabl
 .sh{display:flex;align-items:center;gap:10px;padding:16px 18px 8px}
 .sh h2{font-size:30px;flex:1}
 .x{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.1);font-size:22px;display:grid;place-items:center}
-.sb{overflow:auto;touch-action:pan-y;padding:4px 16px calc(env(safe-area-inset-bottom) + 18px);display:grid;gap:12px;-webkit-overflow-scrolling:touch}
+.sb{overflow:auto;touch-action:pan-y;overscroll-behavior:contain;padding:4px 16px calc(env(safe-area-inset-bottom) + 18px);display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch;min-height:0}
+.sb>*{flex:none}
 .sub{margin:0;color:var(--mute);font-size:15px}
 .sub b{color:var(--sun)}
 .card{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:18px;padding:14px}
