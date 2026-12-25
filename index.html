@@ -112,8 +112,10 @@ table.sc{width:100%;border-collapse:collapse;font-size:15px;text-align:left}tabl
 .tags{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
 .tags span{font-size:13px;background:rgba(255,255,255,.1);border-radius:999px;padding:3px 9px}
 .sel{outline:3px solid var(--sun);outline-offset:-3px}
-#result .sheet{border-radius:24px;margin:auto 12px calc(env(safe-area-inset-bottom) + 12px);width:min(460px,100% - 24px)}
-.res{padding:18px;display:grid;gap:10px;text-align:center}
+#result .sheet{border-radius:24px;margin:auto 12px calc(env(safe-area-inset-bottom) + 12px);width:min(460px,100% - 24px);max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.res{padding:18px;display:flex;flex-direction:column;gap:10px;text-align:center;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;min-height:0}
+.res>*{flex:none}
+.res>.two{position:sticky;bottom:-18px;margin-bottom:-18px;padding:10px 0 18px;background:#0f3452;z-index:1}
 .res .big{font-size:56px;line-height:1}
 .res .meta{font-size:17px;color:#dbe8f1}
 .badge{justify-self:center;background:var(--coral);color:#fff;border-radius:999px;padding:3px 12px;font-size:14px;font-weight:900}
@@ -180,7 +182,7 @@ table.sc{width:100%;border-collapse:collapse;font-size:15px;text-align:left}tabl
   <button id="playb">Play</button>
   <button class="ghost" id="tprof" style="padding:0 18px">Switch player</button>
   <div id="syncp">Your progress saves on this device.</div>
-  <div id="ver" style="position:relative;font-size:13px;color:var(--mute)">Version 7 · Dec 24</div>
+  <div id="ver" style="position:relative;font-size:13px;color:var(--mute)">Version 8 · Dec 24</div>
 </div>
 
 <script>
@@ -411,7 +413,8 @@ const reasonTxt={reeds:'Into the reeds, so coins are halved. Aim against the cro
 function showResult(r){const R=rankOf(S.xp),k=r.k;
  const lines=[`<div><span>Distance and skips</span><span>+${fmt(r.base)}</span></div>`];
  if(r.pc)lines[0]=`<div><span>Distance, skips and ${r.pc} perfect</span><span>+${fmt(r.base)}</span></div>`;
- run.ms.forEach(m=>lines.push(`<div><span>${m.l}</span><span>+${m.c}</span></div>`));
+ {const gd=run.ms.filter(m=>/ yd$/.test(m.l)),gs=run.ms.filter(m=>/ skips$/.test(m.l)),go=run.ms.filter(m=>!/ (yd|skips)$/.test(m.l)),sum=a=>a.reduce((x,m)=>x+m.c,0),rng=(a,u)=>parseInt(a[0].l)+(a.length>1?'–'+parseInt(a[a.length-1].l):'')+' '+u;
+ if(gd.length)lines.push(`<div><span>Distance goals (${rng(gd,'yd')})</span><span>+${fmt(sum(gd))}</span></div>`);if(gs.length)lines.push(`<div><span>Skip goals (${rng(gs,'skips')})</span><span>+${fmt(sum(gs))}</span></div>`);go.forEach(m=>lines.push(`<div><span>${m.l}</span><span>+${m.c}</span></div>`))}
  const mparts=[`conditions ×${C.mult.toFixed(2)}`];if(r.L.mult>1)mparts.push(`lake ×${r.L.mult}`);if(k.coin>1)mparts.push(`coach ×${k.coin.toFixed(1)}`);if(run.reason==='reeds')mparts.push('reeds ×0.5');
  lines.push(`<div><span>Bonus: ${mparts.join(', ')}</span><span>×${r.mult.toFixed(2)}</span></div>`);
  if(r.rec)lines.push(`<div><span>New lake record</span><span>+${r.rec}</span></div>`);
