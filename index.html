@@ -182,7 +182,7 @@ table.sc{width:100%;border-collapse:collapse;font-size:15px;text-align:left}tabl
   <button id="playb">Play</button>
   <button class="ghost" id="tprof" style="padding:0 18px">Switch player</button>
   <div id="syncp">Your progress saves on this device.</div>
-  <div id="ver" style="position:relative;font-size:13px;color:var(--mute)">Version 8 · Dec 24</div>
+  <div id="ver" style="position:relative;font-size:13px;color:var(--mute)">Version 9 · Dec 24</div>
 </div>
 
 <script>
@@ -205,32 +205,32 @@ const LAKES=[
   wn:'#2a86b8',wf:'#8fd0ee',bk:'#5a9e4b',sd:'#e8d7a0',hz:'#bfe3f0',tree:'round',tc:'#3f8a43',th:[4,8],
   hills:[{t:'soft',c:'#9cc7a8',k:.07,seed:1},{t:'soft',c:'#6fae7a',k:.045,seed:4}],
   blurb:'Calm morning water. A gentle place to learn.',w:{rain:.15,calm:.25,fog:.1}},
- {id:'pine',name:'Pinecrest Lake',rank:3,mult:1.3,wind:[4,24],wave:[.1,.45],gust:.5,half:28,
+ {id:'pine',name:'Pinecrest Lake',rank:3,mult:1.1,wind:[4,24],wave:[.1,.45],gust:.5,half:28,
   sky:['#3d8fd6','#8cc8f0','#e8f4ff'],sun:'#fffbe6',sunX:.26,sunY:.35,cloud:'rgba(255,255,255,.92)',
   wn:'#17607f',wf:'#6fb3cf',bk:'#2f6b44',sd:'#c9b98a',hz:'#a9cfe0',tree:'pine',tc:'#1f5a3a',th:[7,14],
   hills:[{t:'jag',c:'#9fb8cf',k:.16,seed:2},{t:'jag',c:'#5d7f8f',k:.09,seed:7}],
   blurb:'Mountain breezes and a light chop.',w:{rain:.2,fog:.15,calm:.1}},
- {id:'lotus',name:'Lotus Lagoon',rank:4,mult:1.45,wind:[2,18],wave:[.05,.35],gust:.4,half:26,
+ {id:'lotus',name:'Lotus Lagoon',rank:4,mult:1.2,wind:[2,18],wave:[.05,.35],gust:.4,half:26,
   sky:['#2fb7e8','#9fe6f7','#fff4d6'],sun:'#fffbe0',sunX:.3,sunY:.3,cloud:'rgba(255,255,255,.95)',
   wn:'#0f9fa8',wf:'#7fe3df',bk:'#e3d29a',sd:'#f6ebc6',hz:'#bdeef2',tree:'palm',tc:'#2f9e4f',th:[6,11],
   hills:[{t:'soft',c:'#7cc7a0',k:.06,seed:6},{t:'soft',c:'#4fae7a',k:.04,seed:8}],
   blurb:'Warm turquoise water ringed with palm trees.',w:{rain:.2,calm:.25,fog:.05}},
- {id:'canyon',name:'Thunder Canyon',rank:6,mult:1.7,wind:[12,40],wave:[.25,.85],gust:1,half:24,
+ {id:'canyon',name:'Thunder Canyon',rank:6,mult:1.3,wind:[12,40],wave:[.25,.85],gust:1,half:24,
   sky:['#3b3f8f','#e0766a','#ffc98a'],sun:'#ffe2a8',sunX:.5,sunY:.8,cloud:'rgba(255,200,170,.85)',
   wn:'#2c4f6e',wf:'#d98e7c',bk:'#b5643b',sd:'#e3a76f',hz:'#e7a38a',tree:'rock',tc:'#a24f2c',th:[6,18],
   hills:[{t:'mesa',c:'#c47a5a',k:.17,seed:3},{t:'mesa',c:'#8f4630',k:.1,seed:9}],
   blurb:'Gusty sunset winds funnel through red rock.',w:{storm:.25,calm:.05}},
- {id:'glacier',name:'Frostpeak Glacier',rank:7,mult:1.9,wind:[8,34],wave:[.2,.7],gust:.8,half:26,
+ {id:'glacier',name:'Frostpeak Glacier',rank:7,mult:1.4,wind:[8,34],wave:[.2,.7],gust:.8,half:26,
   sky:['#7aa6d6','#cfe3f5','#f4f9ff'],sun:'#ffffff',sunX:.65,sunY:.5,cloud:'rgba(255,255,255,.95)',
   wn:'#2b6c8f',wf:'#a9d4ea',bk:'#eef4fa',sd:'#cfdde8',hz:'#dfeaf4',tree:'ice',tc:'#3f6e7a',th:[6,12],
   hills:[{t:'jag',c:'#e9f1f8',k:.2,seed:4},{t:'jag',c:'#b9cfe0',k:.11,seed:13}],
   blurb:'Icy wind off the mountains and cold, choppy water.',w:{snow:.35,fog:.15,calm:.1}},
- {id:'moon',name:'Moonlight Bay',rank:9,mult:2.2,night:true,wind:[6,32],wave:[.3,1.1],gust:.7,half:32,
+ {id:'moon',name:'Moonlight Bay',rank:9,mult:1.5,night:true,wind:[6,32],wave:[.3,1.1],gust:.7,half:32,
   sky:['#060b24','#1b2a5c','#3f4f8a'],sun:'#f1f0ff',sunX:.7,sunY:.3,cloud:'rgba(150,160,210,.35)',
   wn:'#0b1a3a',wf:'#3a4d86',bk:'#14233f',sd:'#4a5878',hz:'#2c3b6c',tree:'pine',tc:'#0c1830',th:[7,13],
   hills:[{t:'jag',c:'#25336a',k:.13,seed:5},{t:'jag',c:'#141f45',k:.08,seed:11}],
   blurb:'Big night swells under the moon. Only legends skip here.',w:{fog:.2,storm:.15,calm:.1}},
- {id:'volcano',name:'Ember Crater',rank:11,mult:2.6,night:true,wind:[10,38],wave:[.4,1.2],gust:.9,half:30,
+ {id:'volcano',name:'Ember Crater',rank:11,mult:1.7,night:true,wind:[10,38],wave:[.4,1.2],gust:.9,half:30,
   sky:['#1a0a12','#5a1a1a','#d9542a'],sun:'#ffb36b',sunX:.5,sunY:.97,cloud:'rgba(90,60,60,.6)',
   wn:'#1c1416',wf:'#7a2e1e',bk:'#2a2224',sd:'#4a3a36',hz:'#5a2a22',tree:'basalt',tc:'#1f1a1c',th:[5,16],
   hills:[{t:'cone',c:'#3a1c1c',k:.22,seed:2},{t:'mesa',c:'#1e1214',k:.08,seed:10}],
@@ -245,41 +245,42 @@ function profile(seed,t){const p=[],tri=x=>{const f=x-Math.floor(x);return 1-Mat
 
 const STONES=[
  {id:'pebble',name:'Creek Pebble',cost:0,rank:1,spd:0,glide:0,lift:0,spin:0,col:['#b5aa9c','#7a7066'],about:'Your trusty starter.'},
- {id:'slate',name:'Flat Slate',cost:350,rank:2,spd:0,glide:.025,lift:.015,spin:.05,col:['#8496a6','#465462'],about:'Thin and flat, glides farther.'},
- {id:'glass',name:'Sea Glass Disc',cost:1500,rank:3,spd:.5,glide:.02,lift:.01,spin:.25,col:['#a8f0df','#2f9c86'],about:'Holds its spin longer.'},
- {id:'jade',name:'River Jade',cost:5000,rank:5,spd:1,glide:.04,lift:.025,spin:.2,col:['#7fdc8a','#2d7a3c'],about:'Smooth, fast and steady.'},
- {id:'obsidian',name:'Obsidian Wafer',cost:15000,rank:7,spd:2,glide:.06,lift:.03,spin:.3,col:['#6b5f86','#1b1526'],about:'Razor thin volcanic glass.'},
- {id:'star',name:'Starfall Stone',cost:50000,rank:10,spd:3,glide:.08,lift:.05,spin:.5,col:['#ffe9a3','#d07a19'],about:'A meteorite shard. The legend stone.'}
+ {id:'slate',name:'Flat Slate',cost:2000,rank:2,spd:0,glide:.025,lift:.015,spin:.05,col:['#8496a6','#465462'],about:'Thin and flat, glides farther.'},
+ {id:'glass',name:'Sea Glass Disc',cost:9000,rank:3,spd:.5,glide:.02,lift:.01,spin:.25,col:['#a8f0df','#2f9c86'],about:'Holds its spin longer.'},
+ {id:'jade',name:'River Jade',cost:30000,rank:5,spd:1,glide:.04,lift:.025,spin:.2,col:['#7fdc8a','#2d7a3c'],about:'Smooth, fast and steady.'},
+ {id:'obsidian',name:'Obsidian Wafer',cost:90000,rank:7,spd:2,glide:.06,lift:.03,spin:.3,col:['#6b5f86','#1b1526'],about:'Razor thin volcanic glass.'},
+ {id:'star',name:'Starfall Stone',cost:300000,rank:10,spd:3,glide:.08,lift:.05,spin:.5,col:['#ffe9a3','#d07a19'],about:'A meteorite shard. The legend stone.'}
 ];
 const UPG=[
- {id:'str',name:'Arm strength',desc:'Throw harder and faster.',max:15,base:60,eff:l=>`Top throw speed ${Math.round((13+l*.9)*2.23694)} mph`},
- {id:'spin',name:'Wrist spin',desc:'More spin keeps the stone steady for more skips.',max:15,base:70,eff:l=>`Spin ${(1+l*.13).toFixed(2)}×`},
- {id:'touch',name:'Touch',desc:'Slower meters and bigger perfect zones.',max:10,base:90,eff:l=>`Perfect zone ±${(2.5+l*.45).toFixed(1)}°, meters ${Math.round(l*4.5)}% slower`},
- {id:'bal',name:'Balance',desc:'Wind and waves push your stone around less.',max:10,base:80,eff:l=>`Wind and wave push −${l*5}%`},
- {id:'coach',name:'Coach',desc:'Earn more coins on every throw, so you train faster.',max:10,base:120,eff:l=>`+${l*8}% coins on every throw`}
+ {id:'str',name:'Arm strength',desc:'Throw harder and faster.',max:25,base:120,eff:l=>`Top throw speed ${Math.round((13+l*.54)*2.23694)} mph`},
+ {id:'spin',name:'Wrist spin',desc:'More spin keeps the stone steady for more skips.',max:25,base:140,eff:l=>`Spin ${(1+l*.078).toFixed(2)}×`},
+ {id:'touch',name:'Touch',desc:'Slower meters and bigger perfect zones.',max:15,base:180,eff:l=>`Perfect zone ±${(2.5+l*.3).toFixed(1)}°, meters ${Math.round(l*3)}% slower`},
+ {id:'bal',name:'Balance',desc:'Wind and waves push your stone around less.',max:15,base:160,eff:l=>`Wind and wave push −${Math.round(l*3.33)}%`},
+ {id:'coach',name:'Coach',desc:'Earn more coins on every throw, so you train faster.',max:10,base:300,eff:l=>`+${l*4}% coins on every throw`}
 ];
 const OUTFITS=[
  {id:'classic',name:'Classic',cost:0,rank:1,j:'#1fa7c4',tr:'#f2862c',dk:'#167f96',pa:'#23272e',hr:'#2a1d17',gl:[140,235,255]},
- {id:'storm',name:'Storm Chaser',cost:600,rank:2,j:'#243b7a',tr:'#ffd23f',dk:'#182a5a',pa:'#1b1f2a',hr:'#1a1410',gl:[255,230,120]},
- {id:'ember',name:'Ember',cost:1800,rank:4,j:'#c8342b',tr:'#1d1d1f',dk:'#962520',pa:'#2b2b2e',hr:'#3a1a10',gl:[255,150,80]},
- {id:'frost',name:'Frost',cost:4000,rank:6,j:'#eef6fb',tr:'#5ec8ff',dk:'#c5dbe8',pa:'#3a4a5a',hr:'#e8eef3',gl:[170,230,255]},
- {id:'jungle',name:'Jungle',cost:8000,rank:8,j:'#3e7d3a',tr:'#d9c27a',dk:'#2d5e2a',pa:'#4a3f2a',hr:'#2a1d17',gl:[150,255,140]},
- {id:'legend',name:'Gold Legend',cost:30000,rank:10,j:'#5a2d91',tr:'#ffcf3a',dk:'#43206d',pa:'#1f1430',hr:'#2a1d17',gl:[255,215,90]}
+ {id:'storm',name:'Storm Chaser',cost:3000,rank:2,j:'#243b7a',tr:'#ffd23f',dk:'#182a5a',pa:'#1b1f2a',hr:'#1a1410',gl:[255,230,120]},
+ {id:'ember',name:'Ember',cost:9000,rank:4,j:'#c8342b',tr:'#1d1d1f',dk:'#962520',pa:'#2b2b2e',hr:'#3a1a10',gl:[255,150,80]},
+ {id:'frost',name:'Frost',cost:20000,rank:6,j:'#eef6fb',tr:'#5ec8ff',dk:'#c5dbe8',pa:'#3a4a5a',hr:'#e8eef3',gl:[170,230,255]},
+ {id:'jungle',name:'Jungle',cost:40000,rank:8,j:'#3e7d3a',tr:'#d9c27a',dk:'#2d5e2a',pa:'#4a3f2a',hr:'#2a1d17',gl:[150,255,140]},
+ {id:'legend',name:'Gold Legend',cost:150000,rank:10,j:'#5a2d91',tr:'#ffcf3a',dk:'#43206d',pa:'#1f1430',hr:'#2a1d17',gl:[255,215,90]}
 ];
 const outfit=()=>OUTFITS.find(o=>o.id===S.fit)||OUTFITS[0];
 const TITLES=['Pebble Tosser','Splash Rookie','Ripple Maker','Pond Hopper','Wave Rider','Lake Skimmer','Tide Breaker','Storm Skipper','Glass Walker','Lake Legend','Skipping Legend'];
-const SKIP_MS=[[5,5],[10,15],[15,30],[20,60],[25,120],[30,250],[40,500]];
-const DIST_MS=[[25,5],[50,15],[75,30],[100,60],[125,100],[150,150],[200,300],[250,500]];
-const cost=(u,l)=>Math.round(u.base*Math.pow(1.5,l));
+const SKIP_MS=[[5,3],[10,8],[15,15],[20,30],[25,60],[30,120],[40,250]];
+const DIST_MS=[[25,3],[50,8],[75,15],[100,30],[125,50],[150,75],[200,150],[250,250]];
+const cost=(u,l)=>Math.round(u.base*Math.pow(1.38,l));
 
 /* ---------- save ---------- */
 const KEY='skippingLegends.v1';
-const fresh=()=>({v:1,coins:0,xp:0,up:{str:0,spin:0,touch:0,bal:0,coach:0},owned:['pebble'],stone:'pebble',lake:'willow',best:{},throws:0,boost:false,sound:true,seenHelp:false,names:['Player 1','Player 2','Player 3','Player 4'],mp:2,mr:3,hs:[0,0,0,0],fit:'classic',fits:['classic'],daily:null,ghost:{},updated:0});
+const fresh=()=>({v:1,coins:0,xp:0,up:{str:0,spin:0,touch:0,bal:0,coach:0},owned:['pebble'],stone:'pebble',lake:'willow',best:{},throws:0,boost:false,sound:true,seenHelp:false,names:['Player 1','Player 2','Player 3','Player 4'],mp:2,mr:3,hs:[0,0,0,0],fit:'classic',fits:['classic'],daily:null,ghost:{},eco:2,legend:0,updated:0});
 function norm(o){const f=fresh();if(!o||typeof o!=='object')return f;const r={...f,...o};r.up={...f.up,...(o.up&&typeof o.up==='object'?o.up:{})};
  for(const u of UPG)r.up[u.id]=clamp(Math.floor(+r.up[u.id]||0),0,u.max);
  r.coins=Math.max(0,+r.coins||0);r.xp=Math.max(0,+r.xp||0);r.throws=+r.throws||0;r.updated=+r.updated||0;
  r.owned=Array.isArray(o.owned)?o.owned.filter(id=>STONES.some(s=>s.id===id)):['pebble'];if(!r.owned.includes('pebble'))r.owned.unshift('pebble');
- r.best=o.best&&typeof o.best==='object'?{...o.best}:{};if(!r.owned.includes(r.stone))r.stone='pebble';if(!LAKES.some(l=>l.id===r.lake))r.lake='willow';r.boost=!!r.boost;r.sound=r.sound!==false;r.names=f.names.map((n,i)=>typeof(o.names||[])[i]==='string'?o.names[i].slice(0,14):n);r.mp=[2,3,4].includes(o.mp)?o.mp:2;r.mr=[3,5].includes(o.mr)?o.mr:3;r.hs=f.hs.map((v,i)=>clamp(Math.floor(+((o.hs||[])[i])||0),0,3));r.fits=Array.isArray(o.fits)?o.fits.filter(id=>OUTFITS.some(x=>x.id===id)):['classic'];if(!r.fits.includes('classic'))r.fits.unshift('classic');if(!r.fits.includes(r.fit))r.fit='classic';r.ghost=o.ghost&&typeof o.ghost==='object'?{...o.ghost}:{};r.daily=o.daily&&typeof o.daily==='object'?{...o.daily}:null;return r}
+ r.best=o.best&&typeof o.best==='object'?{...o.best}:{};if(!r.owned.includes(r.stone))r.stone='pebble';if(!LAKES.some(l=>l.id===r.lake))r.lake='willow';r.boost=!!r.boost;r.sound=r.sound!==false;r.names=f.names.map((n,i)=>typeof(o.names||[])[i]==='string'?o.names[i].slice(0,14):n);r.mp=[2,3,4].includes(o.mp)?o.mp:2;r.mr=[3,5].includes(o.mr)?o.mr:3;r.hs=f.hs.map((v,i)=>clamp(Math.floor(+((o.hs||[])[i])||0),0,3));r.fits=Array.isArray(o.fits)?o.fits.filter(id=>OUTFITS.some(x=>x.id===id)):['classic'];if(!r.fits.includes('classic'))r.fits.unshift('classic');if(!r.fits.includes(r.fit))r.fit='classic';r.ghost=o.ghost&&typeof o.ghost==='object'?{...o.ghost}:{};r.daily=o.daily&&typeof o.daily==='object'?{...o.daily}:null;r.legend=clamp(Math.floor(+o.legend||0),0,99);
+ if(o.eco!==2){r.up.str=Math.min(25,Math.round(r.up.str*25/15));r.up.spin=Math.min(25,Math.round(r.up.spin*25/15));r.up.touch=Math.min(15,Math.round(r.up.touch*1.5));r.up.bal=Math.min(15,Math.round(r.up.bal*1.5));r.xp=oldRankXp(r.xp);r.eco=2}return r}
 const freshP=()=>({v:2,cur:'p1',list:[{...fresh(),id:'p1',name:'Player 1'}],sound:true,names:['Player 1','Player 2','Player 3','Player 4'],mp:2,mr:3,hs:[0,0,0,0],msel:['p1','guest','guest','guest'],updated:0});
 function normP(o){const f=freshP();if(!o||typeof o!=='object')return f;
  if(o.v!==2||!Array.isArray(o.list)){const s=norm(o);s.id='p1';s.name='Player 1';f.list=[s];f.sound=s.sound;f.names=s.names;f.mp=s.mp;f.mr=s.mr;f.hs=s.hs;f.updated=s.updated;return f}
@@ -309,11 +310,13 @@ function gsMark(ok){gsState=ok?'Last synced '+new Date().toLocaleTimeString([],{
 async function gsPush(){if(!SYNC_URL||!syncCode())return;if(gsBusy){gsAgain=true;return}gsBusy=true;try{const j=await api({a:'sput',c:syncCode(),save:JSON.stringify(P)});if(j.save)adopt(JSON.parse(j.save));gsMark(true)}catch(e){gsMark(false)}gsBusy=false;if(gsAgain){gsAgain=false;gsPush()}}
 async function gsPull(note){if(!SYNC_URL||!syncCode())return;try{const j=await api({a:'sget',c:syncCode()});if(j.save&&adopt(JSON.parse(j.save))&&note)toast('Players synced','b');gsMark(true);gsPush()}catch(e){gsMark(false)}}
 setInterval(()=>{if(document.visibilityState==='visible'&&(phase==='aim'||phase==='title'))gsPull(false)},30000);
-function rankOf(xp){let r=1,need=150,acc=0;while(xp>=acc+need){acc+=need;r++;need=Math.round(need*1.5)}return{r,into:xp-acc,need}}
+function rankOf(xp){let r=1,need=300,acc=0;while(xp>=acc+need){acc+=need;r++;need=Math.round(need*1.7)}return{r,into:xp-acc,need}}
+function oldRankXp(xp,toNew){let r=1,need=150,acc=0;while(xp>=acc+need){acc+=need;r++;need=Math.round(need*1.5)}const f=(xp-acc)/need;let n=300,a=0;for(let i=1;i<r;i++){a+=n;n=Math.round(n*1.7)}return Math.round(a+f*n)}
+const lgd=()=>S.legend?'★'+S.legend+' ':'';
 const title=r=>r<=TITLES.length?TITLES[r-1]:'Skipping Legend '+'I'.repeat(Math.min(5,r-TITLES.length+1));
 const stoneD=()=>STONES.find(s=>s.id===S.stone)||STONES[0];
 const lake=()=>LAKES.find(l=>l.id===(M?M.lake:OM?OM.lake:D&&S.daily?S.daily.lake:S.lake))||LAKES[0];
-function stats(){const u=S.up,s=stoneD(),hs=M&&M.p[M.turn]?M.p[M.turn].hs:OM?OM.hs:0;return{vmax:(13+u.str*.9+s.spd)*(1+hs*.1),spin:1+u.spin*.13+s.spin,meter:(1-u.touch*.045)*(1-hs*.12),pzT:2.5+u.touch*.45+hs*1.5,pzP:.05+u.touch*.008+hs*.03,qw:9+u.touch*.35+s.spin*2,wind:1-u.bal*.05,chop:1-u.bal*.045,coin:1+u.coach*.08,glide:s.glide,lift:s.lift,hold:s.spin}}
+function stats(){const u=S.up,s=stoneD(),hs=M&&M.p[M.turn]?M.p[M.turn].hs:OM?OM.hs:0;return{vmax:(13+u.str*.54+s.spd)*(1+hs*.1),spin:1+u.spin*.078+s.spin,meter:(1-u.touch*.03)*(1-hs*.12),pzT:2.5+u.touch*.3+hs*1.5,pzP:.05+u.touch*.0053+hs*.03,qw:9+u.touch*.23+s.spin*2,wind:1-u.bal*.0333,chop:1-u.bal*.03,coin:(1+u.coach*.04)*(1+(S.legend||0)*.1),glide:s.glide,lift:s.lift,hold:s.spin}}
 
 /* ---------- cloud sync (phone and tablet) ---------- */
 let DOC=null,dbOk=false,pushing=false,pushAgain=false,pushT=0;
@@ -350,7 +353,7 @@ function dailyFor(){const key=today();if(S.daily&&S.daily.date===key)return S.da
 function roll(){const L=lake(),r=D?rng(S.daily.seed+99):OM?rng(OM.seed+OM.done*7919):Math.random;let wind=lerp(L.wind[0],L.wind[1],Math.pow(r(),1.15)),wave=lerp(L.wave[0],L.wave[1],r());
  let wx='clear',x=r(),acc=0;for(const k in L.w){acc+=L.w[k];if(x<acc){wx=k;break}}
  if(wx==='calm'){wind=Math.min(wind,3);wave=Math.min(wave,L.wave[0]+.03)}if(wx==='storm'){wind+=10;wave+=.25}if(wx==='rain')wave+=.1;if(wx==='snow')wind+=5;
- C={wind,dir:r()*Math.PI*2,amp:wave/2,gust:L.gust*(.5+r()*.5)+(wx==='storm'?.4:0),ph:r()*10,wx,flash:0};C.mult=Math.round((1+wind/60+wave*.6+WX[wx].m)*20)/20;
+ C={wind,dir:r()*Math.PI*2,amp:wave/2,gust:L.gust*(.5+r()*.5)+(wx==='storm'?.4:0),ph:r()*10,wx,flash:0};C.mult=Math.round((1+wind/120+wave*.3+WX[wx].m/2)*20)/20;
  orb=null;if(!D&&!OM&&r()<.35){const far=clamp((S.best[L.id]?.d||25)*.8,18,90);orb={x:(r()-.5)*L.half*.7,z:lerp(12,far,r()),got:false}}
  showCond()}
 function windNow(){const k=stats(),m=1+C.gust*(.3*Math.sin(T*.9+C.ph)+.2*Math.sin(T*2.3+C.ph*1.7)),sp=C.wind/3.6*m*k.wind;return{x:Math.sin(C.dir)*sp,z:Math.cos(C.dir)*sp}}
@@ -386,11 +389,11 @@ function grabOrb(){orb.got=true;splashes.push({x:orb.x,z:orb.z,t:0,big:true,glow
  if(!S.boost){S.boost=true;run.boostGot=true;toast('Boost! +5% on your next throw','b');updHUD()}else{run.orbCoins+=20;run.ms.push({l:'Boost orb',c:20});toast('Boost orb +20','b')}}
 function end(reason){if(!s.alive)return;s.alive=false;run.reason=reason;s.vx=s.vz=s.vy=0;endT=0;phase='sink';splashes.push({x:s.x,z:s.z,t:0,big:true});snd.plunk();buzz(20);updLive()}
 function finish(){if(phase!=='sink')return;phase='result';if(M)return matchFinish();if(OM)return onlineFinish();const L=lake(),k=stats(),d=Math.max(0,s.z),sk=run.skips,pc=(perf.t?1:0)+(perf.p?1:0);
- const base=d*.5+sk*1.5+pc*10,msc=run.ms.reduce((a,m)=>a+m.c,0);let mult=C.mult*L.mult*k.coin;if(run.reason==='reeds')mult*=.5;
- const b=S.best[L.id]||{d:0,s:0},newD=d>b.d+.05&&S.throws>0,newS=sk>b.s&&S.throws>0,rec=newD?Math.round(30*L.mult):0;
- const earned=Math.round((base+msc)*mult)+rec,xp=Math.round((d+sk*2+pc*8)*L.mult);
- const r0=rankOf(S.xp).r;S.xp+=xp;const r1=rankOf(S.xp).r;let rb=0;for(let r=r0+1;r<=r1;r++)rb+=50*r;
- let dly=null;if(D){const y=S.daily;y.tries++;y.best=Math.max(y.best,d);const before=y.got;let got=y.t.filter(v=>y.best>=v).length;const pay=[100,250,600].slice(before,got).reduce((a,v)=>a+Math.round(v*L.mult),0);y.got=got;dly={before,got,pay}}
+ const base=d*.4+sk*1+pc*8,msc=run.ms.reduce((a,m)=>a+m.c,0);let mult=C.mult*L.mult*k.coin;if(run.reason==='reeds')mult*=.5;
+ const b=S.best[L.id]||{d:0,s:0},newD=d>b.d+.05&&S.throws>0,newS=sk>b.s&&S.throws>0,rec=newD?Math.round(20*L.mult):0;
+ const earned=Math.round((base+msc)*mult)+rec,xp=Math.round(d+sk*2+pc*8);
+ const r0=rankOf(S.xp).r;S.xp+=xp;const r1=rankOf(S.xp).r;let rb=0;for(let r=r0+1;r<=r1;r++)rb+=25*r;
+ let dly=null;if(D){const y=S.daily;y.tries++;y.best=Math.max(y.best,d);const before=y.got;let got=y.t.filter(v=>y.best>=v).length;const pay=[60,150,400].slice(before,got).reduce((a,v)=>a+Math.round(v*L.mult),0);y.got=got;dly={before,got,pay}}
  if(d>b.d+.05&&run.path.length)S.ghost[L.id]=run.path.slice();
  S.coins+=earned+rb+(dly?dly.pay:0);S.throws++;S.best[L.id]={d:Math.max(b.d,d),s:Math.max(b.s,sk)};
  let lucky=false;if(!D&&!OM&&!S.boost&&Math.random()<.1){S.boost=true;lucky=true}
@@ -398,7 +401,7 @@ function finish(){if(phase!=='sink')return;phase='result';if(M)return matchFinis
 
 /* ---------- UI ---------- */
 function toast(t,c=''){const e=document.createElement('div');e.className='toast '+c;e.textContent=t;$('toasts').appendChild(e);setTimeout(()=>e.remove(),1850)}
-function updHUD(){$('coinv').textContent=fmt(S.coins);const R=rankOf(S.xp);$('rankn').textContent=R.r;$('rankt').textContent=(S.name?S.name+' · ':'')+title(R.r);$('xpb').style.width=(R.into/R.need*100)+'%';
+function updHUD(){$('coinv').textContent=fmt(S.coins);const R=rankOf(S.xp);$('rankn').textContent=R.r;$('rankt').textContent=lgd()+(S.name?S.name+' · ':'')+title(R.r);$('xpb').style.width=(R.into/R.need*100)+'%';
  $('boostp').classList.toggle('on',S.boost);
  $('snd').innerHTML=P.sound?'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="M16 9l5 6M21 9l-5 6"/></svg>';
  $('trainDot').classList.toggle('on',UPG.some(u=>S.up[u.id]<u.max&&S.coins>=cost(u,S.up[u.id])));
@@ -432,7 +435,7 @@ function showResult(r){const R=rankOf(S.xp),k=r.k;
   <div style="display:grid;gap:4px;text-align:left"><div style="display:flex;justify-content:space-between;font-size:15px"><span>Rank ${R.r} · ${title(R.r)}</span><span style="color:var(--mint)">+${r.xp} XP</span></div><div class="xp" style="height:9px"><i style="width:${R.into/R.need*100}%"></i></div></div>
   ${notes}${r.dly?dailyBlock():''}<div class="two"><button class="ghost" id="rtrain">${r.dly?'Done':'Train'}</button><button class="buy go" id="ragain" style="margin:0" ${r.dly&&S.daily.tries>=3?'disabled':''}>${r.dly?'Try again':'Throw again'}</button></div>`;
  $('result').classList.add('on');$('ragain').onclick=()=>{snd.tap();closeResult()};$('rtrain').onclick=()=>{snd.tap();if(D){D=false;closeResult();return}closeResult();openSheet('train')}}
-function dailyBlock(){const y=S.daily,nm=['Bronze','Silver','Gold'],L=LAKES.find(l=>l.id===y.lake);return `<div style="display:grid;gap:6px"><div style="font-size:15px;text-align:left">Daily challenge at ${L.name} · best today ${yd(y.best)} · ${Math.max(0,3-y.tries)} ${3-y.tries===1?'try':'tries'} left</div><div class="tiers">${y.t.map((v,i)=>`<div class="${y.best>=v?'got':''}"><b>${Math.round(v*YD)} yd</b>${nm[i]} · ${fmt([100,250,600][i]*L.mult)}</div>`).join('')}</div></div>`}
+function dailyBlock(){const y=S.daily,nm=['Bronze','Silver','Gold'],L=LAKES.find(l=>l.id===y.lake);return `<div style="display:grid;gap:6px"><div style="font-size:15px;text-align:left">Daily challenge at ${L.name} · best today ${yd(y.best)} · ${Math.max(0,3-y.tries)} ${3-y.tries===1?'try':'tries'} left</div><div class="tiers">${y.t.map((v,i)=>`<div class="${y.best>=v?'got':''}"><b>${Math.round(v*YD)} yd</b>${nm[i]} · ${fmt([60,150,400][i]*L.mult)}</div>`).join('')}</div></div>`}
 function unlockText(a,b){const u=[];LAKES.forEach(l=>{if(l.rank>a&&l.rank<=b)u.push(l.name)});STONES.forEach(s=>{if(s.rank>a&&s.rank<=b&&s.cost)u.push(s.name)});return u.length?'Unlocked: '+u.join(', ')+'.':''}
 function closeResult(){$('result').classList.remove('on');toAim()}
 function toAim(){if(pendingRemote&&!M){const r=pendingRemote;pendingRemote=null;phase='aim';adopt(r)}setTurn();if(D&&S.daily.tries>=3)D=false;phase='aim';s=null;if(!M||M.turn===0){roll();if(M)orb=null}updHUD();setUI()}
@@ -445,8 +448,8 @@ function renderOnline(){const m=OM.m,allDone=m.p.length>1&&m.p.every(p=>p.ds.len
  else h=`<div class="meta">${esc(S.name)}</div><div class="big">${yd(last.d)}</div><div class="meta">${last.sk} ${last.sk===1?'skip':'skips'} · +${fmt(last.gain)} coins</div>${oBoard()}<div class="meta">Match code ${esc(OM.c)}${m.p.length<2?' · waiting for someone to join':''}</div>${mine?'<button class="buy" disabled>Waiting for the others to finish…</button>':`<button class="buy go" id="onext">Next throw (${OM.done+1} of ${OM.R})</button>`}`;
  $('resb').innerHTML=h;$('result').classList.add('on');OM.showing=true;
  if($('odone'))$('odone').onclick=()=>{snd.tap();OM=null;closeResult()};if($('onext'))$('onext').onclick=()=>{snd.tap();OM.showing=false;closeResult()}}
-async function onlineFinish(){const d=Math.max(0,s.z),L=lake(),k=stats(),pc=(perf.t?1:0)+(perf.p?1:0),base=d*.5+run.skips*1.5+pc*10,msc=run.ms.reduce((a,m)=>a+m.c,0);let mult=C.mult*L.mult*k.coin;if(run.reason==='reeds')mult*=.5;
- let gain=Math.round((base+msc)*mult);const xp=Math.round((d+run.skips*2+pc*8)*L.mult),r0=rankOf(S.xp).r;S.xp+=xp;const r1=rankOf(S.xp).r;for(let r=r0+1;r<=r1;r++)gain+=50*r;S.coins+=gain;S.throws++;save();
+async function onlineFinish(){const d=Math.max(0,s.z),L=lake(),k=stats(),pc=(perf.t?1:0)+(perf.p?1:0),base=d*.4+run.skips*1+pc*8,msc=run.ms.reduce((a,m)=>a+m.c,0);let mult=C.mult*L.mult*k.coin;if(run.reason==='reeds')mult*=.5;
+ let gain=Math.round((base+msc)*mult);const xp=Math.round(d+run.skips*2+pc*8),r0=rankOf(S.xp).r;S.xp+=xp;const r1=rankOf(S.xp).r;for(let r=r0+1;r<=r1;r++)gain+=25*r;S.coins+=gain;S.throws++;save();
  const r=OM.done;OM.done++;OM.last={d,sk:run.skips,gain};const mine=OM.m.p[OM.me];if(mine&&mine.ds.length===r)mine.ds.push(d);renderOnline();updHUD();
  const c=OM.c;for(let i=0;i<3;i++){try{const j=await api({a:'mthrow',c,tok:OM.tok,r,d});if(OM&&OM.c===c){OM.m=j.m;if(OM.showing)renderOnline()}return}catch(e){await new Promise(z=>setTimeout(z,1500))}}toast('Couldn’t send that throw. Check your signal.')}
 setInterval(()=>{if(!OM||document.visibilityState!=='visible')return;const c=OM.c;api({a:'mget',c}).then(j=>{if(!OM||OM.c!==c)return;const mine=OM.m.p[OM.me];OM.m=j.m;if(mine&&j.m.p[OM.me]&&j.m.p[OM.me].ds.length<mine.ds.length)j.m.p[OM.me].ds=mine.ds;if(OM.showing)renderOnline();setUI()}).catch(()=>{})},3000);
@@ -457,7 +460,7 @@ async function startOnline(join){if(!SYNC_URL)return;const code=join?($('occode'
 function startMatch(){const sel=P.msel.slice(0,P.mp),ids=sel.filter(v=>v!=='guest');if(new Set(ids).size<ids.length){toast('Pick a different player for each spot');return}
  D=false;const lk=me().lake;M={lake:lk,p:sel.map((v,i)=>{const pr=v==='guest'?null:P.list.find(x=>x.id===v);const n=pr?pr.name:(P.names[i].trim()||'Guest '+(i+1));return{pid:pr?pr.id:null,obj:pr||{...fresh(),name:n,lake:lk},n,hs:P.hs[i],tot:0,ds:[],won:0}}),R:P.mr,r:1,turn:0};closeSheet();splashes=[];toAim();toast('Match on!','p')}
 function board(){const o=[...M.p].sort((a,b)=>b.tot-a.tot);return `<table class="sc"><tr><th>Player</th><th>Throws</th><th>Total</th></tr>${o.map((p,i)=>`<tr class="${i===0?'me':''}"><td>${esc(p.n)}${p.hs?` <span class="hsl">+${p.hs*10}%</span>`:''}</td><td>${p.ds.map(d=>Math.round(d*YD)).join(', ')||'–'}</td><td>${yd(p.tot)}</td></tr>`).join('')}</table>`}
-function matchFinish(){const d=Math.max(0,s.z),p=M.p[M.turn];p.ds.push(d);p.tot+=d;let gain=0;if(p.pid){const L=lake(),k=stats(),pc=(perf.t?1:0)+(perf.p?1:0),base=d*.5+run.skips*1.5+pc*10,msc=run.ms.reduce((a,m)=>a+m.c,0);let mult=C.mult*L.mult*k.coin;if(run.reason==='reeds')mult*=.5;gain=Math.round((base+msc)*mult);const xp=Math.round((d+run.skips*2+pc*8)*L.mult),r0=rankOf(S.xp).r;S.xp+=xp;const r1=rankOf(S.xp).r;for(let r=r0+1;r<=r1;r++)gain+=50*r;S.coins+=gain;S.throws++;p.won+=gain;save()}M.turn++;if(M.turn>=M.p.length){M.turn=0;M.r++}const done=M.r>M.R;
+function matchFinish(){const d=Math.max(0,s.z),p=M.p[M.turn];p.ds.push(d);p.tot+=d;let gain=0;if(p.pid){const L=lake(),k=stats(),pc=(perf.t?1:0)+(perf.p?1:0),base=d*.4+run.skips*1+pc*8,msc=run.ms.reduce((a,m)=>a+m.c,0);let mult=C.mult*L.mult*k.coin;if(run.reason==='reeds')mult*=.5;gain=Math.round((base+msc)*mult);const xp=Math.round(d+run.skips*2+pc*8),r0=rankOf(S.xp).r;S.xp+=xp;const r1=rankOf(S.xp).r;for(let r=r0+1;r<=r1;r++)gain+=25*r;S.coins+=gain;S.throws++;p.won+=gain;save()}M.turn++;if(M.turn>=M.p.length){M.turn=0;M.r++}const done=M.r>M.R;
  let h;if(done){const o=[...M.p].sort((a,b)=>b.tot-a.tot),tie=o[1]&&Math.abs(o[0].tot-o[1].tot)<.05;snd.boost();
   h=`<span class="badge">Match over</span><div class="big" style="font-size:44px">${tie?'It’s a tie!':esc(o[0].n)+' wins!'}</div><div class="meta">${esc(p.n)} threw ${yd(d)} on the last throw.</div>${board()}<div class="two"><button class="ghost" id="mdone">Done</button><button class="buy go" id="mre" style="margin:0">Rematch</button></div>`}
  else{const nx=M.p[M.turn];h=`<div class="meta">${esc(p.n)}</div><div class="big">${yd(d)}</div><div class="meta">${run.skips} ${run.skips===1?'skip':'skips'}${run.reason==='reeds'?' · into the reeds':''}${p.pid?` · +${fmt(gain)} coins for ${esc(p.n)}`:''}</div>${board()}<div class="meta">Round ${M.r} of ${M.R}${M.turn===0?', new wind and waves':''}</div><button class="buy go" id="mnext">Pass to ${esc(nx.n)}</button>`}
@@ -465,10 +468,10 @@ function matchFinish(){const d=Math.max(0,s.z),p=M.p[M.turn];p.ds.push(d);p.tot+
  if(done){$('mdone').onclick=()=>{snd.tap();M=null;S=me();closeResult()};$('mre').onclick=()=>{snd.tap();M.p.forEach(q=>{q.tot=0;q.ds=[]});M.r=1;M.turn=0;closeResult()}}else $('mnext').onclick=()=>{snd.tap();closeResult()}}
 
 /* sheets */
-let sheet='',delAsk='';
+let sheet='',delAsk='',lgAsk=false;
 function openSheet(k){sheet=k;$('sht').textContent={train:'Train',stones:'Stones',hero:'Hero',lakes:'Lakes',match:'Match',profiles:'Players'}[k];renderSheet();$('sheetw').classList.add('on')}
 function renderSheet(){const R=rankOf(S.xp).r;let h='';
- if(sheet==='train'){h=`<p class="sub">Spend coins to get stronger. You have <b>${fmt(S.coins)}</b> coins.</p>`+UPG.map(u=>{const l=S.up[u.id],mx=l>=u.max,c=cost(u,l);
+ if(sheet==='train'){const allMax=UPG.every(u=>S.up[u.id]>=u.max),rk=rankOf(S.xp).r;h=`<p class="sub">Spend coins to get stronger. You have <b>${fmt(S.coins)}</b> coins.</p>`+`<div class="card" style="border-color:var(--sun)"><h3>${S.legend?'Legend tier '+S.legend:'Legend tiers'}</h3><p>Max every upgrade and reach rank 11, then become a Legend. You start over at rank 1 with no upgrades, stones or coins, but keep your outfits and records. You get a gold star and +10% coins forever for each tier.${S.legend?` You have +${S.legend*10}% now.`:''}</p>${allMax&&rk>=11?`<button class="buy" data-lg="1">${lgAsk?'Tap again to become a Legend':'Become Legend tier '+((S.legend||0)+1)}</button>`:`<p class="hsl">${allMax?'Upgrades maxed.':'Upgrades not maxed yet.'} ${rk>=11?'Rank 11 reached.':'Rank '+rk+' of 11.'}</p>`}</div>`+UPG.map(u=>{const l=S.up[u.id],mx=l>=u.max,c=cost(u,l);
   return `<div class="card"><div class="uh"><h3>${u.name}</h3><span class="lv">Level ${l} of ${u.max}</span></div><p>${u.desc}</p><div class="pips">${Array.from({length:u.max},(_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</div><p class="eff">${u.eff(l)}${mx?'':' → next: '+u.eff(l+1).replace(/^.*?(\d[\d.]*)/,'$1').split(' ')[0]}</p><button class="buy" data-up="${u.id}" ${mx||S.coins<c?'disabled':''}>${mx?'Maxed out':`Upgrade · ${fmt(c)} coins`}</button></div>`}).join('')}
  if(sheet==='stones'){h=`<p class="sub">Each stone flies differently. You have <b>${fmt(S.coins)}</b> coins.</p><div class="grid">`+STONES.map(st=>{const own=S.owned.includes(st.id),eq=S.stone===st.id,lock=R<st.rank;
   const bar=(n,v)=>`<div class="bar"><span>${n}</span><b><i style="width:${Math.round(clamp(v,.04,1)*100)}%"></i></b></div>`;
@@ -490,6 +493,7 @@ $('shb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  if(b.dataset.st){const st=STONES.find(x=>x.id===b.dataset.st);if(S.coins>=st.cost&&!S.owned.includes(st.id)){S.coins-=st.cost;S.owned.push(st.id);S.stone=st.id;save();snd.buy();toast(st.name+' is yours')}}
  if(b.dataset.eq){S.stone=b.dataset.eq;save();snd.tap()}
  if(b.dataset.mp){P.mp=+b.dataset.mp;save();snd.tap()}
+ if(b.dataset.lg){if(lgAsk){lgAsk=false;S.legend=(S.legend||0)+1;S.coins=0;S.xp=0;S.up={str:0,spin:0,touch:0,bal:0,coach:0};S.owned=['pebble'];S.stone='pebble';S.lake='willow';save();snd.boost();toast('Legend tier '+S.legend+'!','p');roll()}else lgAsk=true}else lgAsk=false;
  if(b.dataset.pu){useProfile(b.dataset.pu);closeSheet();toast('Playing as '+S.name,'p');return}
  if(b.dataset.pa){let id;do{id='p'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36)}while(P.list.some(x=>x.id===id));P.list.push({...fresh(),id,name:'Player '+(P.list.length+1),updated:Date.now()});save();snd.buy()}
  if(b.dataset.pd){if(delAsk===b.dataset.pd){P.del[b.dataset.pd]=Date.now();P.list=P.list.filter(x=>x.id!==b.dataset.pd);P.msel=P.msel.map(v=>v===b.dataset.pd?'guest':v);delAsk='';save();toast('Player deleted')}else delAsk=b.dataset.pd}
